@@ -1,0 +1,295 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Category {
+  FOOD
+  RIDES
+  STAYS
+  TRAVEL
+  GROCERIES
+  SHOPPING
+}
+
+enum DietaryType {
+  VEG
+  NON_VEG
+  VEGAN
+  NONE
+}
+
+enum PriceStatus {
+  VERIFIED
+  ESTIMATED
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  defaultCity  String   @default("bengaluru")
+  currency     String   @default("INR")
+  preferences  Json     @default("{\"price\":40,\"speed\":20,\"rating\":25,\"convenience\":15}")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions         VisitorSession[]
+  savedItems       SavedItem[]
+  cartItems        CartItem[]
+  comparisonEvents ComparisonEvent[]
+  smartPlans       SmartPlan[]
+  savingsRecords   SavingsRecord[]
+  assistantThreads AssistantThread[]
+}
+
+model VisitorSession {
+  id             String   @id @default(cuid())
+  token          String   @unique
+  userId         String?
+  user           User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  selectedCity   String   @default("bengaluru")
+  priorityPreset String   @default("best")
+  weights        Json     @default("{\"price\":40,\"speed\":20,\"rating\":25,\"convenience\":15}")
+  dietaryFilter  String   @default("ALL")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  expiresAt      DateTime
+
+  savedItems       SavedItem[]
+  cartItems        CartItem[]
+  comparisonEvents ComparisonEvent[]
+  smartPlans       SmartPlan[]
+  savingsRecords   SavingsRecord[]
+  assistantThreads AssistantThread[]
+
+  @@index([userId])
+}
+
+model City {
+  id       String  @id @default(cuid())
+  slug     String  @unique
+  name     String
+  state    String
+  lat      Float
+  lng      Float
+  tagline  String
+  imageUrl String
+  isActive Boolean @default(true)
+}
+
+model Provider {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  name            String
+  category        Category
+  trustScore      Float
+  verifiedPricing Boolean  @default(true)
+  avgFreshnessMin Int      @default(12)
+  serviceNote     String
+  offers          Offer[]
+
+  @@index([category])
+}
+
+model CatalogItem {
+  id                    String      @id @default(cuid())
+  slug                  String      @unique
+  category              Category
+  citySlug              String
+  title                 String
+  subtitle              String
+  description           String
+  imageUrl              String
+  imageAlt              String
+  isRepresentativeImage Boolean     @default(true)
+  rating                Float
+  reviewCount           Int
+  dietary               DietaryType @default(NONE)
+  tags                  String[]
+  attributes            Json
+  isActive              Boolean     @default(true)
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+
+  offers     Offer[]
+  savedItems SavedItem[]
+  cartItems  CartItem[]
+
+  @@index([category, citySlug])
+  @@index([rating])
+}
+
+model Offer {
+  id                String      @id @default(cuid())
+  catalogItemId     String
+  catalogItem       CatalogItem @relation(fields: [catalogItemId], references: [id], onDelete: Cascade)
+  providerId        String
+  provider          Provider    @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  basePrice         Float
+  fees              Float       @default(0)
+  taxes             Float       @default(0)
+  discount          Float       @default(0)
+  finalPrice        Float
+  currency          String      @default("INR")
+  etaMins           Int?
+  durationMins      Int?
+  availability      String      @default("Available now")
+  priceStatus       PriceStatus @default(ESTIMATED)
+  serviceConditions String
+  freshnessLabel    String
+  lastVerifiedAt    DateTime    @default(now())
+  deepLink          String?
+
+  savedItems SavedItem[]
+  cartItems  CartItem[]
+
+  @@index([catalogItemId])
+  @@index([providerId])
+  @@index([finalPrice])
+}
+
+model SavedItem {
+  id            String         @id @default(cuid())
+  sessionId     String
+  session       VisitorSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId        String?
+  user          User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  catalogItemId String
+  catalogItem   CatalogItem    @relation(fields: [catalogItemId], references: [id], onDelete: Cascade)
+  offerId       String?
+  offer         Offer?         @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  category      Category
+  note          String?
+  createdAt     DateTime       @default(now())
+
+  @@unique([sessionId, catalogItemId])
+  @@index([userId])
+}
+
+model CartItem {
+  id            String         @id @default(cuid())
+  sessionId     String
+  session       VisitorSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId        String?
+  user          User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  catalogItemId String
+  catalogItem   CatalogItem    @relation(fields: [catalogItemId], references: [id], onDelete: Cascade)
+  offerId       String?
+  offer         Offer?         @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  category      Category
+  quantity      Int            @default(1)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@unique([sessionId, catalogItemId])
+  @@index([userId])
+}
+
+model ComparisonEvent {
+  id                 String         @id @default(cuid())
+  sessionId          String
+  session            VisitorSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId             String?
+  user               User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  category           Category
+  query              String
+  catalogItemIds     String[]
+  selectedOfferId    String?
+  bestOfferId        String?
+  baselineHighPrice  Float
+  selectedFinalPrice Float
+  estimatedSavings   Float
+  createdAt          DateTime       @default(now())
+
+  @@index([sessionId, createdAt])
+  @@index([userId])
+}
+
+model SmartPlan {
+  id              String         @id @default(cuid())
+  sessionId       String
+  session         VisitorSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId          String?
+  user            User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  title           String
+  originCity      String
+  destinationCity String
+  totalBudget     Float
+  totalCost       Float
+  remainingBudget Float
+  travelers       Int            @default(1)
+  startDate       String
+  endDate         String
+  nights          Int            @default(2)
+  categories      String[]
+  naturalQuery    String?
+  constraints     Json
+  allocations     Json
+  itinerary       Json
+  tradeOffs       Json
+  confidence      Json
+  alternatives    Json
+  isSaved         Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([sessionId, isSaved])
+  @@index([userId])
+}
+
+model SavingsRecord {
+  id                String         @id @default(cuid())
+  sessionId         String
+  session           VisitorSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId            String?
+  user              User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  category          Category
+  title             String
+  providerName      String
+  comparedHighPrice Float
+  chosenPrice       Float
+  savedAmount       Float
+  recordedAt        DateTime       @default(now())
+
+  @@index([sessionId, recordedAt])
+  @@index([userId])
+}
+
+model AssistantThread {
+  id        String             @id @default(cuid())
+  sessionId String
+  session   VisitorSession     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  title     String
+  context   Json               @default("{}")
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  messages  AssistantMessage[]
+
+  @@index([sessionId, updatedAt])
+}
+
+model AssistantMessage {
+  id                String          @id @default(cuid())
+  threadId          String
+  thread            AssistantThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  role              MessageRole
+  content           String
+  structuredPayload Json?
+  createdAt         DateTime        @default(now())
+
+  @@index([threadId, createdAt])
+}
