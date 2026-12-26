@@ -2,8 +2,9 @@
 
 > **Last updated:** 2026-12-26 (IST)  
 > **Repository:** https://github.com/24Sjoshika/worthit  
+> **Live URL (Render):** https://worthit-gae9.onrender.com  
 > **Local path:** `c:\Users\joshi\worthit`  
-> **Current milestone:** Phase 1 Core Platform Complete + Visual QA Fixes Applied — **Pending Online PostgreSQL Connection & End-to-End DB Verification**
+> **Current milestone:** LIVE on Render (`worthit` + `worthit-db`, auto-deploy enabled on `main`) — PostgreSQL connected & seeded automatically
 
 Use this file to resume development without re-reading the entire codebase or regenerating existing assets.
 
@@ -179,17 +180,19 @@ node scripts/verify-assets.mjs
 | `npm run lint` (`eslint`) | 2026-12-26 | **PASS** — 0 errors, 0 warnings. |
 | `npm run build` (`prisma generate && next build`) | 2026-12-26 | **PASS** — 22/22 routes built cleanly. |
 | Browser Visual QA (`1440x900` & `390x844`) | 2026-12-22 | **PASS (UI shell)** — 0 broken images, 0 horizontal overflow, 0 JS hydration errors across `/`, `/explore`, `/compare`, `/planner`, `/assistant`, `/profile`, `/attribution`. |
-| Re-QA after polish fixes & live DB E2E | Pending | Run once `DATABASE_URL` is configured. |
+| Re-QA after polish fixes & live DB E2E | 2026-12-26 | **Partial PASS (Live Render verified)** — `GET /api/health` → `{"status":"ok","db":"connected"}` (200), `/api/cities` → 5 cities, `/api/catalog?category=FOOD` → 12 seeded items (`Ghee Roast Masala Dosa`, Swiggy ₹181). Full browser flow QA still recommended. |
 
 ---
 
 ## 7. Pending Tasks (Priority Order)
 
-### Immediate (Deploy & Connect Database)
-1. **Render Blueprint ready (`render.yaml`):** Deploy via Render Dashboard (`https://dashboard.render.com/blueprints/new` pointing to `24Sjoshika/worthit`, branch `main`). Auto-provisions:
-   - `worthit-db` (Free PostgreSQL, `singapore`, 1 GB — note Render free Postgres expires after 30 days; switch `DATABASE_URL`/`DIRECT_URL` to Neon or Supabase free tier for non-expiring storage).
-   - `worthit` (Free Node Web Service, `singapore`, `autoDeploy: true` on every push to `main`, auto-generated `AUTH_SECRET`, auto-runs `prisma db push` + `seed.ts --if-empty` on boot).
-2. **Verify all live DB flows end-to-end** on the deployed Render URL:
+### Immediate (Live Render Deployment — In Progress)
+1. **Render Blueprint deployed (`exs-dco07jl6e07s7399f6u0`):**
+   - **Live URL:** https://worthit-gae9.onrender.com
+   - **Web Service Dashboard:** https://dashboard.render.com/web/srv-dco08ssipgvc73dtl0og (`Free`, Node, `singapore`, `autoDeploy: true` on `main`)
+   - **PostgreSQL Database (`worthit-db`):** https://dashboard.render.com/d/dpg-dco08hsipgvc73dtk430-a (`Free`, PostgreSQL 18.7, `singapore`, status: `available`, expires **January 25, 2027** — swap `DATABASE_URL`/`DIRECT_URL` to Neon/Supabase free tier before expiry for permanent storage).
+   - **Initial deploy:** `dep-dco08t4ipgvc73dtl200` (commit `c8a21c7`, auto-ran `prisma db push` + `seed.ts --if-empty`). **Status: LIVE & DB CONNECTED.**
+2. **Verify all live DB flows end-to-end** on https://worthit-gae9.onrender.com:
    - Homepage populated rows (Food, Stays, Travel table, Groceries, Shopping).
    - Food cart-level comparison drawer (add 2+ items, compare Swiggy vs Zomato vs ONDC totals).
    - Rides map route preview + fare-vs-time scatter chart + record choice.
