@@ -1,6 +1,6 @@
 import type { CatalogItem, Offer, Provider } from "@prisma/client";
 import {
-  PRIORITY_PRESETS,
+  combinePriorityWeights,
   type CatalogItemView,
   type CategoryKey,
   type OfferView,
@@ -13,22 +13,16 @@ export type RawCatalogItem = CatalogItem & {
   offers: Array<Offer & { provider: Provider }>;
 };
 
-export function resolveWeights(sortMode: SortMode, customWeights?: Partial<PriorityWeights>): PriorityWeights {
-  if (sortMode !== "custom") {
-    return PRIORITY_PRESETS[sortMode];
-  }
-  const price = Math.max(0, customWeights?.price ?? 38);
-  const speed = Math.max(0, customWeights?.speed ?? 20);
-  const rating = Math.max(0, customWeights?.rating ?? 27);
-  const convenience = Math.max(0, customWeights?.convenience ?? 15);
-  const total = price + speed + rating + convenience;
-  if (total <= 0) return PRIORITY_PRESETS.best;
-  return {
-    price: price / total * 100,
-    speed: speed / total * 100,
-    rating: rating / total * 100,
-    convenience: convenience / total * 100,
-  };
+export function resolveWeights(
+  sortModes: SortMode[],
+  customWeights?: Partial<PriorityWeights>
+): PriorityWeights {
+  return combinePriorityWeights(sortModes, customWeights);
+}
+
+function formatModeLabel(mode: SortMode): string {
+  if (mode === "highest_rated") return "highest rated";
+  return mode;
 }
 
 function clamp01(v: number): number {
@@ -50,6 +44,7 @@ export function rankCatalogItems(
   items: RawCatalogItem[],
   options: {
     sortMode?: SortMode;
+    sortModes?: SortMode[];
     customWeights?: Partial<PriorityWeights>;
     savedItemIds?: Set<string>;
     maxPrice?: number;
@@ -57,8 +52,13 @@ export function rankCatalogItems(
 ): CatalogItemView[] {
   if (items.length === 0) return [];
 
-  const sortMode: SortMode = options.sortMode ?? "best";
-  const weights = resolveWeights(sortMode, options.customWeights);
+  const activeModes: SortMode[] =
+    options.sortModes && options.sortModes.length > 0
+      ? options.sortModes
+      : [options.sortMode ?? "best"];
+  const isSingleMode = activeModes.length === 1;
+  const sortMode: SortMode = isSingleMode ? activeModes[0] : "custom";
+  const weights = resolveWeights(activeModes, options.customWeights);
   const wSum = weights.price + weights.speed + weights.rating + weights.convenience || 100;
   const wp = weights.price / wSum;
   const ws = weights.speed / wSum;
@@ -134,15 +134,17 @@ export function rankCatalogItems(
       };
     });
 
-    // Sort offers within the listing by active sort mode
+    // Sort offers within the listing by single mode or combined weighted score
     scoredOffers.sort((a, b) => {
-      if (sortMode === "cheapest") return a.finalPrice - b.finalPrice;
-      if (sortMode === "fastest") {
+      if (isSingleMode && sortMode === "cheapest") return a.finalPrice - b.finalPrice;
+      if (isSingleMode && sortMode === "fastest") {
         const ta = a.etaMins ?? a.durationMins ?? 99999;
         const tb = b.etaMins ?? b.durationMins ?? 99999;
         return ta - tb || a.finalPrice - b.finalPrice;
       }
-      if (sortMode === "highest_rated") return (b.trustScore - a.trustScore) || (a.finalPrice - b.finalPrice);
+      if (isSingleMode && sortMode === "highest_rated") {
+        return b.trustScore - a.trustScore || a.finalPrice - b.finalPrice;
+      }
       return (b.score ?? 0) - (a.score ?? 0);
     });
 
@@ -162,7 +164,9 @@ export function rankCatalogItems(
 
     // Build honest, factual match rationale
     let matchReason = "Balanced across price, speed, and rating";
-    if (sortMode === "cheapest" && lowestOffer) {
+    if (!isSingleMode && bestOffer) {
+      matchReason = `Combined balance (${activeModes.map(formatModeLabel).join(" + ")}) via ${bestOffer.providerName}`;
+    } else if (sortMode === "cheapest" && lowestOffer) {
       matchReason = `Lowest final payable price via ${lowestOffer.providerName}`;
     } else if (sortMode === "fastest" && bestOffer) {
       const timeVal = bestOffer.etaMins ?? bestOffer.durationMins;
@@ -205,17 +209,17 @@ export function rankCatalogItems(
     };
   });
 
-  // Sort listings according to active mode
+  // Sort listings according to active mode(s)
   views.sort((a, b) => {
-    if (sortMode === "cheapest") {
+    if (isSingleMode && sortMode === "cheapest") {
       return (a.lowestOffer?.finalPrice ?? Infinity) - (b.lowestOffer?.finalPrice ?? Infinity);
     }
-    if (sortMode === "fastest") {
+    if (isSingleMode && sortMode === "fastest") {
       const ta = a.bestOffer?.etaMins ?? a.bestOffer?.durationMins ?? 99999;
       const tb = b.bestOffer?.etaMins ?? b.bestOffer?.durationMins ?? 99999;
       return ta - tb || (a.bestOffer?.finalPrice ?? 0) - (b.bestOffer?.finalPrice ?? 0);
     }
-    if (sortMode === "highest_rated") {
+    if (isSingleMode && sortMode === "highest_rated") {
       return b.rating - a.rating || b.reviewCount - a.reviewCount;
     }
     return b.rankingScore - a.rankingScore;

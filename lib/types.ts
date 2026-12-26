@@ -2,6 +2,8 @@ export type CategoryKey = "FOOD" | "RIDES" | "STAYS" | "TRAVEL" | "GROCERIES" | 
 
 export type SortMode = "best" | "cheapest" | "fastest" | "highest_rated" | "custom";
 
+export type CombinableSortMode = "cheapest" | "fastest" | "highest_rated";
+
 export interface PriorityWeights {
   price: number;
   speed: number;
@@ -15,6 +17,65 @@ export const PRIORITY_PRESETS: Record<Exclude<SortMode, "custom">, PriorityWeigh
   fastest: { price: 15, speed: 70, rating: 10, convenience: 5 },
   highest_rated: { price: 15, speed: 10, rating: 65, convenience: 10 },
 };
+
+const VALID_SORT_MODES = new Set<SortMode>(["best", "cheapest", "fastest", "highest_rated", "custom"]);
+
+export function parseSortModes(raw?: string | null): SortMode[] {
+  if (!raw) return ["best"];
+  const parts = raw
+    .split(",")
+    .map((p) => p.trim().toLowerCase() as SortMode)
+    .filter((p) => VALID_SORT_MODES.has(p));
+  if (parts.length === 0) return ["best"];
+  const unique = Array.from(new Set(parts));
+  if (unique.includes("custom")) return ["custom"];
+  if (unique.includes("best") && unique.length > 1) {
+    return unique.filter((m) => m !== "best");
+  }
+  return unique;
+}
+
+export function combinePriorityWeights(
+  modes: SortMode[],
+  customWeights?: Partial<PriorityWeights>
+): PriorityWeights {
+  if (modes.includes("custom")) {
+    const p = Math.max(0, Number(customWeights?.price ?? 38));
+    const s = Math.max(0, Number(customWeights?.speed ?? 20));
+    const r = Math.max(0, Number(customWeights?.rating ?? 27));
+    const c = Math.max(0, Number(customWeights?.convenience ?? 15));
+    const t = p + s + r + c;
+    if (t <= 0) return PRIORITY_PRESETS.best;
+    return {
+      price: Math.round((p / t) * 100),
+      speed: Math.round((s / t) * 100),
+      rating: Math.round((r / t) * 100),
+      convenience: Math.round((c / t) * 100),
+    };
+  }
+  const active = modes.filter((m): m is CombinableSortMode =>
+    m === "cheapest" || m === "fastest" || m === "highest_rated"
+  );
+  if (active.length === 0) return PRIORITY_PRESETS.best;
+  if (active.length === 1) return PRIORITY_PRESETS[active[0]];
+
+  const sum = active.reduce(
+    (acc, m) => ({
+      price: acc.price + PRIORITY_PRESETS[m].price,
+      speed: acc.speed + PRIORITY_PRESETS[m].speed,
+      rating: acc.rating + PRIORITY_PRESETS[m].rating,
+      convenience: acc.convenience + PRIORITY_PRESETS[m].convenience,
+    }),
+    { price: 0, speed: 0, rating: 0, convenience: 0 }
+  );
+  const total = sum.price + sum.speed + sum.rating + sum.convenience || 100;
+  return {
+    price: Math.round((sum.price / total) * 100),
+    speed: Math.round((sum.speed / total) * 100),
+    rating: Math.round((sum.rating / total) * 100),
+    convenience: Math.round((sum.convenience / total) * 100),
+  };
+}
 
 export interface OfferView {
   id: string;

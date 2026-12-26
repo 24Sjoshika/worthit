@@ -76,17 +76,41 @@ async function buildCartResponse(sessionId: string) {
       return a.finalTotal - b.finalTotal;
     });
 
+  // Enrich each cart row with best unit price, provider name, and line total
+  const enrichedItems = rows.map((row) => {
+    const cheapest = row.catalogItem.offers[0];
+    const selectedOffer = row.offer ?? cheapest;
+    const unitFinalPrice = selectedOffer ? Math.round(selectedOffer.finalPrice) : 0;
+    return {
+      ...row,
+      unitFinalPrice,
+      unitProviderName: selectedOffer?.provider.name ?? "Provider",
+      lineTotal: Math.round(unitFinalPrice * row.quantity),
+    };
+  });
+
   // Also calculate split-best (pick cheapest provider per individual item)
-  const splitBestTotal = rows.reduce((sum, row) => {
+  const splitBestTotal = enrichedItems.reduce((sum, row) => {
     const cheapest = row.catalogItem.offers[0];
     return sum + (cheapest ? cheapest.finalPrice * row.quantity : 0);
   }, 0);
 
+  const completeProviders = providerComparison.filter((p) => p.isCompleteCart);
+  const bestSingleProvider = completeProviders[0] ?? null;
+  const highestSingleProvider = completeProviders.length > 0 ? completeProviders[completeProviders.length - 1] : null;
+  const cartSavings =
+    bestSingleProvider && highestSingleProvider
+      ? Math.max(0, highestSingleProvider.finalTotal - bestSingleProvider.finalTotal)
+      : 0;
+
   return {
-    items: rows,
-    itemCount: rows.reduce((s, r) => s + r.quantity, 0),
+    items: enrichedItems,
+    itemCount: enrichedItems.reduce((s, r) => s + r.quantity, 0),
     providerComparison,
     splitBestTotal: Math.round(splitBestTotal),
+    bestCartTotal: bestSingleProvider ? bestSingleProvider.finalTotal : Math.round(splitBestTotal),
+    bestCartProvider: bestSingleProvider ? bestSingleProvider.providerName : null,
+    cartSavings,
   };
 }
 

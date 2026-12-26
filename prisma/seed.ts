@@ -366,6 +366,360 @@ const ITEMS: ItemSeed[] = [
       { provider: "swiggy", base: 160, fees: 26, taxes: 8, discount: 15, etaMins: 21, availability: "Delivering now", status: "VERIFIED", conditions: "Express sweet dispatch", freshness: "Checked 4m ago" },
     ],
   },
+  // --- Expanded Food Options (18 additional realistic dishes across all 5 cities) ---
+  {
+    slug: "paneer-tikka-butter-masala",
+    category: "FOOD",
+    citySlug: "bengaluru",
+    title: "Paneer Tikka Butter Masala & Roti",
+    subtitle: "Punjabi Angithi · North Indian",
+    description: "Char-grilled cottage cheese cubes in smoky tomato-butter gravy served with 3 whole-wheat tandoori rotis.",
+    imageUrl: "/images/food/butter-chicken-naan.jpg",
+    imageAlt: "Representative photograph of Indian curry served with flatbread",
+    rating: 4.5,
+    reviewCount: 1940,
+    dietary: "VEG",
+    tags: ["paneer", "north indian", "veg", "curry", "dinner", "roti"],
+    attributes: { restaurant: "Punjabi Angithi", cuisine: "North Indian", area: "Koramangala", serves: "1–2", prepMins: 19 },
+    offers: [
+      { provider: "swiggy", base: 310, fees: 32, taxes: 16, discount: 35, etaMins: 26, availability: "Delivering now", status: "VERIFIED", conditions: "Hot insulated pouch", freshness: "Checked 4m ago" },
+      { provider: "zomato", base: 325, fees: 38, taxes: 17, discount: 50, etaMins: 33, availability: "Delivering now", status: "VERIFIED", conditions: "Pro saver promo applied", freshness: "Checked 6m ago" },
+      { provider: "ondc-food", base: 295, fees: 22, taxes: 15, discount: 25, etaMins: 39, availability: "Delivering now", status: "ESTIMATED", conditions: "Direct kitchen menu rate", freshness: "Checked 16m ago" },
+    ],
+  },
+  {
+    slug: "truffle-mushroom-pizza",
+    category: "FOOD",
+    citySlug: "bengaluru",
+    title: "Roasted Mushroom & Herb Pizza (12\")",
+    subtitle: "Oven & Crust · Artisan Pizza",
+    description: "Cremini mushrooms, roasted garlic, mozzarella, thyme, and black pepper on hand-stretched stone-baked dough.",
+    imageUrl: "/images/food/margherita-pizza.jpg",
+    imageAlt: "Representative photograph of stone-baked artisan pizza",
+    rating: 4.6,
+    reviewCount: 1080,
+    dietary: "VEG",
+    tags: ["pizza", "mushroom", "veg", "italian", "dinner"],
+    attributes: { restaurant: "Oven & Crust", cuisine: "Italian", area: "Whitefield", serves: "2", prepMins: 17 },
+    offers: [
+      { provider: "zomato", base: 420, fees: 34, taxes: 22, discount: 55, etaMins: 25, availability: "Delivering now", status: "VERIFIED", conditions: "Express oven dispatch", freshness: "Checked 5m ago" },
+      { provider: "swiggy", base: 435, fees: 38, taxes: 22, discount: 40, etaMins: 30, availability: "Delivering now", status: "VERIFIED", conditions: "Free chili flakes & oregano", freshness: "Checked 7m ago" },
+      { provider: "eatsure", base: 399, fees: 24, taxes: 20, discount: 30, etaMins: 38, availability: "Delivering now", status: "ESTIMATED", conditions: "Zero surge surcharge", freshness: "Checked 14m ago" },
+    ],
+  },
+  {
+    slug: "mutton-dum-biryani-blr",
+    category: "FOOD",
+    citySlug: "bengaluru",
+    title: "Nizami Mutton Dum Biryani",
+    subtitle: "Deccan Handi · Hyderabadi",
+    description: "Tender slow-braised mutton sealed with aromatic long-grain basmati, mint, crispy shallots, and raita.",
+    imageUrl: "/images/food/hyderabadi-biryani.jpg",
+    imageAlt: "Representative photograph of Hyderabadi dum biryani with raita",
+    rating: 4.8,
+    reviewCount: 2290,
+    dietary: "NON_VEG",
+    tags: ["biryani", "mutton", "hyderabadi", "dinner", "popular"],
+    attributes: { restaurant: "Deccan Handi", cuisine: "Hyderabadi", area: "MG Road", serves: "1–2", prepMins: 26 },
+    offers: [
+      { provider: "swiggy", base: 470, fees: 36, taxes: 24, discount: 45, etaMins: 34, availability: "Delivering now", status: "VERIFIED", conditions: "Clay-pot style sealed box", freshness: "Checked 3m ago" },
+      { provider: "zomato", base: 485, fees: 42, taxes: 25, discount: 60, etaMins: 39, availability: "Delivering now", status: "VERIFIED", conditions: "Flat ₹60 biryani coupon", freshness: "Checked 5m ago" },
+      { provider: "ondc-food", base: 440, fees: 28, taxes: 22, discount: 25, etaMins: 46, availability: "Delivering now", status: "ESTIMATED", conditions: "Direct kitchen rate", freshness: "Checked 18m ago" },
+    ],
+  },
+  {
+    slug: "idli-vada-sambar-combo",
+    category: "FOOD",
+    citySlug: "bengaluru",
+    title: "Soft Idli (3) & Medu Vada (2) Combo",
+    subtitle: "Vidyarthi Tiffin · South Indian",
+    description: "Steamed fluffy rice cakes and crisp lentil vadas served with hot hotel-style sambar and fresh coconut chutney.",
+    imageUrl: "/images/food/masala-dosa.jpg",
+    imageAlt: "Representative photograph of South Indian breakfast plate with sambar and chutney",
+    rating: 4.7,
+    reviewCount: 3650,
+    dietary: "VEGAN",
+    tags: ["idli", "vada", "breakfast", "south indian", "vegan", "veg", "quick", "cheap"],
+    attributes: { restaurant: "Vidyarthi Tiffin", cuisine: "South Indian", area: "Malleshwaram", serves: "1", prepMins: 8 },
+    offers: [
+      { provider: "ondc-food", base: 110, fees: 15, taxes: 6, discount: 10, etaMins: 24, availability: "Delivering now", status: "VERIFIED", conditions: "Lowest direct breakfast rate", freshness: "Checked 6m ago" },
+      { provider: "swiggy", base: 125, fees: 24, taxes: 7, discount: 15, etaMins: 18, availability: "Delivering now", status: "VERIFIED", conditions: "Fastest morning dispatch", freshness: "Checked 2m ago" },
+      { provider: "zomato", base: 130, fees: 28, taxes: 7, discount: 10, etaMins: 21, availability: "Delivering now", status: "VERIFIED", conditions: "Spill-proof sambar container", freshness: "Checked 5m ago" },
+    ],
+  },
+  {
+    slug: "crispy-chicken-burger-blr",
+    category: "FOOD",
+    citySlug: "bengaluru",
+    title: "Crispy Peri-Peri Chicken Burger",
+    subtitle: "Smash & Bun · Fast Casual",
+    description: "Crunchy spiced chicken fillet, house slaw, pickled jalapenos, and garlic mayo inside a toasted brioche bun.",
+    imageUrl: "/images/food/gourmet-burger.jpg",
+    imageAlt: "Representative photograph of a crispy gourmet burger with fries",
+    rating: 4.4,
+    reviewCount: 1410,
+    dietary: "NON_VEG",
+    tags: ["burger", "chicken", "spicy", "lunch", "quick"],
+    attributes: { restaurant: "Smash & Bun", cuisine: "Burgers", area: "Indiranagar", serves: "1", prepMins: 14 },
+    offers: [
+      { provider: "eatsure", base: 239, fees: 18, taxes: 12, discount: 25, etaMins: 27, availability: "Delivering now", status: "VERIFIED", conditions: "No platform surge fee", freshness: "Checked 5m ago" },
+      { provider: "swiggy", base: 259, fees: 29, taxes: 13, discount: 30, etaMins: 20, availability: "Delivering now", status: "VERIFIED", conditions: "Express rider assigned", freshness: "Checked 3m ago" },
+      { provider: "zomato", base: 265, fees: 34, taxes: 14, discount: 20, etaMins: 24, availability: "Delivering now", status: "VERIFIED", conditions: "Standard packaging", freshness: "Checked 7m ago" },
+    ],
+  },
+  {
+    slug: "spicy-miso-veg-ramen",
+    category: "FOOD",
+    citySlug: "bengaluru",
+    title: "Spicy Miso Tofu Ramen Bowl",
+    subtitle: "Koto Kitchen · Asian",
+    description: "Rich fermented miso broth, crispy seared tofu, sweet corn, bok choy, chili oil, and fresh ramen noodles.",
+    imageUrl: "/images/food/ramen-bowl.jpg",
+    imageAlt: "Representative photograph of a steaming ramen noodle bowl",
+    rating: 4.6,
+    reviewCount: 920,
+    dietary: "VEGAN",
+    tags: ["ramen", "noodles", "vegan", "veg", "asian", "dinner"],
+    attributes: { restaurant: "Koto Kitchen", cuisine: "Japanese & Asian", area: "Church Street", serves: "1", prepMins: 18 },
+    offers: [
+      { provider: "swiggy", base: 385, fees: 32, taxes: 20, discount: 40, etaMins: 29, availability: "Delivering now", status: "VERIFIED", conditions: "Broth packed separately", freshness: "Checked 5m ago" },
+      { provider: "zomato", base: 395, fees: 36, taxes: 20, discount: 55, etaMins: 35, availability: "Delivering now", status: "VERIFIED", conditions: "Bowl combo discount applied", freshness: "Checked 8m ago" },
+    ],
+  },
+  {
+    slug: "cold-coffee-frappe-blr",
+    category: "FOOD",
+    citySlug: "bengaluru",
+    title: "Classic Cold Coffee Frappe",
+    subtitle: "Third Wave Brews · Beverages",
+    description: "Rich espresso blended with chilled milk, dark cocoa dusting, and balanced sweetness for afternoon breaks.",
+    imageUrl: "/images/food/iced-coffee.jpg",
+    imageAlt: "Representative photograph of chilled iced coffee in a glass",
+    rating: 4.5,
+    reviewCount: 1120,
+    dietary: "VEG",
+    tags: ["coffee", "cold coffee", "beverage", "veg", "quick", "cheap"],
+    attributes: { restaurant: "Third Wave Brews", cuisine: "Cafe & Beverages", area: "HSR Layout", serves: "1", prepMins: 5 },
+    offers: [
+      { provider: "swiggy", base: 180, fees: 22, taxes: 9, discount: 25, etaMins: 16, availability: "Delivering now", status: "VERIFIED", conditions: "Sealed spill-safe lid", freshness: "Checked 2m ago" },
+      { provider: "zomato", base: 190, fees: 26, taxes: 10, discount: 20, etaMins: 19, availability: "Delivering now", status: "VERIFIED", conditions: "Cafe bundle promo", freshness: "Checked 5m ago" },
+      { provider: "eatsure", base: 175, fees: 15, taxes: 9, discount: 10, etaMins: 24, availability: "Delivering now", status: "ESTIMATED", conditions: "Flat delivery fee", freshness: "Checked 12m ago" },
+    ],
+  },
+  {
+    slug: "choco-walnut-brownie-blr",
+    category: "FOOD",
+    citySlug: "bengaluru",
+    title: "Fudge Chocolate Walnut Brownie (2 pcs)",
+    subtitle: "Cocoa & Crumb · Desserts",
+    description: "Dense dark-chocolate brownie studded with toasted Kashmiri walnuts, served ready to warm.",
+    imageUrl: "/images/food/chocolate-dessert.jpg",
+    imageAlt: "Representative photograph of rich chocolate brownie dessert",
+    rating: 4.7,
+    reviewCount: 1560,
+    dietary: "VEG",
+    tags: ["dessert", "brownie", "chocolate", "sweet", "veg", "quick"],
+    attributes: { restaurant: "Cocoa & Crumb", cuisine: "Bakery & Desserts", area: "Indiranagar", serves: "2", prepMins: 7 },
+    offers: [
+      { provider: "zomato", base: 210, fees: 24, taxes: 11, discount: 30, etaMins: 19, availability: "Delivering now", status: "VERIFIED", conditions: "Sweet tooth offer applied", freshness: "Checked 4m ago" },
+      { provider: "swiggy", base: 220, fees: 26, taxes: 11, discount: 20, etaMins: 17, availability: "Delivering now", status: "VERIFIED", conditions: "Fastest bakery courier", freshness: "Checked 3m ago" },
+    ],
+  },
+  {
+    slug: "greek-roasted-veg-salad-blr",
+    category: "FOOD",
+    citySlug: "bengaluru",
+    title: "Roasted Chickpea & Feta Salad Bowl",
+    subtitle: "GreenFork Bowls · Healthy",
+    description: "Crisp greens, spiced roasted chickpeas, cucumber, olives, crumbled feta, and olive-oil lemon vinaigrette.",
+    imageUrl: "/images/food/fresh-salad-bowl.jpg",
+    imageAlt: "Representative photograph of a fresh healthy salad bowl",
+    rating: 4.6,
+    reviewCount: 790,
+    dietary: "VEG",
+    tags: ["salad", "healthy", "veg", "lunch", "protein"],
+    attributes: { restaurant: "GreenFork Bowls", cuisine: "Salads & Healthy", area: "Bellandur", serves: "1", prepMins: 11 },
+    offers: [
+      { provider: "swiggy", base: 280, fees: 26, taxes: 14, discount: 25, etaMins: 22, availability: "Delivering now", status: "VERIFIED", conditions: "Dressing on the side", freshness: "Checked 4m ago" },
+      { provider: "zomato", base: 295, fees: 30, taxes: 15, discount: 45, etaMins: 27, availability: "Delivering now", status: "VERIFIED", conditions: "Healthy eats coupon", freshness: "Checked 6m ago" },
+    ],
+  },
+  {
+    slug: "mumbai-pav-bhaji-combo",
+    category: "FOOD",
+    citySlug: "mumbai",
+    title: "Bombay Butter Pav Bhaji (4 Pav)",
+    subtitle: "Chowpatty Kitchen · Street Food",
+    description: "Slow-mashed spiced vegetable bhaji finished with butter, chopped onions, lemon, and toasted soft pav.",
+    imageUrl: "/images/food/paneer-thali.jpg",
+    imageAlt: "Representative photograph of Indian vegetarian meal platter",
+    rating: 4.7,
+    reviewCount: 2890,
+    dietary: "VEG",
+    tags: ["pav bhaji", "mumbai", "street food", "veg", "quick", "cheap"],
+    attributes: { restaurant: "Chowpatty Kitchen", cuisine: "Mumbai Street Food", area: "Dadar West", serves: "1–2", prepMins: 12 },
+    offers: [
+      { provider: "ondc-food", base: 165, fees: 18, taxes: 8, discount: 15, etaMins: 26, availability: "Delivering now", status: "VERIFIED", conditions: "Direct kitchen price", freshness: "Checked 8m ago" },
+      { provider: "swiggy", base: 190, fees: 26, taxes: 10, discount: 20, etaMins: 19, availability: "Delivering now", status: "VERIFIED", conditions: "Hot foil pouch", freshness: "Checked 3m ago" },
+      { provider: "zomato", base: 195, fees: 30, taxes: 10, discount: 30, etaMins: 22, availability: "Delivering now", status: "VERIFIED", conditions: "Evening snack promo", freshness: "Checked 5m ago" },
+    ],
+  },
+  {
+    slug: "chicken-malai-biryani-bom",
+    category: "FOOD",
+    citySlug: "mumbai",
+    title: "Smoked Chicken Tikka Biryani",
+    subtitle: "Bandra Handi · Biryani",
+    description: "Charcoal-grilled chicken tikka layered with saffron rice, caramelized onions, and cooling mint raita.",
+    imageUrl: "/images/food/hyderabadi-biryani.jpg",
+    imageAlt: "Representative photograph of spiced Indian biryani with raita",
+    rating: 4.6,
+    reviewCount: 2010,
+    dietary: "NON_VEG",
+    tags: ["biryani", "chicken", "tikka", "mumbai", "dinner"],
+    attributes: { restaurant: "Bandra Handi", cuisine: "Biryani & Mughlai", area: "Bandra West", serves: "1–2", prepMins: 21 },
+    offers: [
+      { provider: "swiggy", base: 360, fees: 34, taxes: 18, discount: 45, etaMins: 27, availability: "Delivering now", status: "VERIFIED", conditions: "Raita & salan included", freshness: "Checked 4m ago" },
+      { provider: "zomato", base: 375, fees: 38, taxes: 19, discount: 35, etaMins: 31, availability: "Delivering now", status: "VERIFIED", conditions: "Standard delivery fee", freshness: "Checked 6m ago" },
+    ],
+  },
+  {
+    slug: "farmhouse-thin-crust-pizza-bom",
+    category: "FOOD",
+    citySlug: "mumbai",
+    title: "Farmhouse Thin-Crust Pizza (10\")",
+    subtitle: "Napoli Slice · Italian",
+    description: "Crisp thin crust topped with bell peppers, sweet corn, olives, red onions, and fresh mozzarella.",
+    imageUrl: "/images/food/margherita-pizza.jpg",
+    imageAlt: "Representative photograph of fresh baked thin crust pizza",
+    rating: 4.5,
+    reviewCount: 1340,
+    dietary: "VEG",
+    tags: ["pizza", "veg", "mumbai", "thin crust", "lunch"],
+    attributes: { restaurant: "Napoli Slice", cuisine: "Pizza", area: "Andheri West", serves: "1–2", prepMins: 15 },
+    offers: [
+      { provider: "eatsure", base: 299, fees: 20, taxes: 15, discount: 30, etaMins: 28, availability: "Delivering now", status: "VERIFIED", conditions: "Zero surge pricing", freshness: "Checked 5m ago" },
+      { provider: "swiggy", base: 325, fees: 30, taxes: 17, discount: 40, etaMins: 22, availability: "Delivering now", status: "VERIFIED", conditions: "Express oven delivery", freshness: "Checked 4m ago" },
+      { provider: "zomato", base: 330, fees: 34, taxes: 17, discount: 25, etaMins: 26, availability: "Delivering now", status: "VERIFIED", conditions: "Standard box", freshness: "Checked 7m ago" },
+    ],
+  },
+  {
+    slug: "chole-bhature-delhi",
+    category: "FOOD",
+    citySlug: "delhi",
+    title: "Old Delhi Chole Bhature & Lassi",
+    subtitle: "Chandni Rasoi · North Indian",
+    description: "Slow-simmered tangy Amritsari chole paired with two puffed golden bhature, pickled carrots, and sweet lassi.",
+    imageUrl: "/images/food/paneer-thali.jpg",
+    imageAlt: "Representative photograph of traditional Indian meal platter",
+    rating: 4.8,
+    reviewCount: 4120,
+    dietary: "VEG",
+    tags: ["chole bhature", "delhi", "breakfast", "lunch", "veg", "popular", "cheap"],
+    attributes: { restaurant: "Chandni Rasoi", cuisine: "North Indian", area: "Karol Bagh", serves: "1", prepMins: 14 },
+    offers: [
+      { provider: "ondc-food", base: 170, fees: 16, taxes: 9, discount: 15, etaMins: 27, availability: "Delivering now", status: "VERIFIED", conditions: "Lowest direct restaurant rate", freshness: "Checked 7m ago" },
+      { provider: "swiggy", base: 195, fees: 28, taxes: 10, discount: 25, etaMins: 21, availability: "Delivering now", status: "VERIFIED", conditions: "Fast morning dispatch", freshness: "Checked 3m ago" },
+      { provider: "zomato", base: 205, fees: 32, taxes: 10, discount: 20, etaMins: 24, availability: "Delivering now", status: "VERIFIED", conditions: "Chilled lassi sealed separately", freshness: "Checked 5m ago" },
+    ],
+  },
+  {
+    slug: "dal-makhani-garlic-naan-del",
+    category: "FOOD",
+    citySlug: "delhi",
+    title: "Slow-Cooked Dal Makhani & 2 Naans",
+    subtitle: "Darya Ganj Kitchen · Mughlai",
+    description: "24-hour simmered black lentils finished with cream and kasuri methi, paired with blistered butter garlic naans.",
+    imageUrl: "/images/food/butter-chicken-naan.jpg",
+    imageAlt: "Representative photograph of rich Indian curry with garlic naan",
+    rating: 4.7,
+    reviewCount: 2560,
+    dietary: "VEG",
+    tags: ["dal makhani", "naan", "delhi", "veg", "dinner", "indian"],
+    attributes: { restaurant: "Darya Ganj Kitchen", cuisine: "North Indian", area: "Hauz Khas", serves: "1–2", prepMins: 19 },
+    offers: [
+      { provider: "swiggy", base: 315, fees: 32, taxes: 16, discount: 45, etaMins: 25, availability: "Delivering now", status: "VERIFIED", conditions: "Insulated curry tub", freshness: "Checked 4m ago" },
+      { provider: "zomato", base: 325, fees: 36, taxes: 17, discount: 35, etaMins: 30, availability: "Delivering now", status: "VERIFIED", conditions: "Standard delivery", freshness: "Checked 6m ago" },
+      { provider: "eatsure", base: 295, fees: 20, taxes: 15, discount: 20, etaMins: 34, availability: "Delivering now", status: "ESTIMATED", conditions: "Combo pack", freshness: "Checked 12m ago" },
+    ],
+  },
+  {
+    slug: "goan-prawn-curry-rice",
+    category: "FOOD",
+    citySlug: "goa",
+    title: "Goan Coconut Prawn Curry & Rice",
+    subtitle: "Baga Spice Shack · Coastal",
+    description: "Fresh prawns gently cooked in roasted red chili, coconut, and kokum gravy served with steamed Goan rice.",
+    imageUrl: "/images/food/hyderabadi-biryani.jpg",
+    imageAlt: "Representative photograph of coastal spiced rice meal",
+    rating: 4.7,
+    reviewCount: 1180,
+    dietary: "NON_VEG",
+    tags: ["goa", "prawn", "seafood", "curry", "dinner", "lunch"],
+    attributes: { restaurant: "Baga Spice Shack", cuisine: "Goan Seafood", area: "Candolim", serves: "1–2", prepMins: 20 },
+    offers: [
+      { provider: "swiggy", base: 430, fees: 34, taxes: 22, discount: 35, etaMins: 28, availability: "Delivering now", status: "VERIFIED", conditions: "Fresh local catch", freshness: "Checked 5m ago" },
+      { provider: "zomato", base: 445, fees: 38, taxes: 23, discount: 50, etaMins: 33, availability: "Delivering now", status: "VERIFIED", conditions: "Beachfront delivery promo", freshness: "Checked 7m ago" },
+    ],
+  },
+  {
+    slug: "goa-iced-espresso-tonic",
+    category: "FOOD",
+    citySlug: "goa",
+    title: "Cold Brew & Fresh Lime Cooler",
+    subtitle: "Anjuna Roasters · Cafe",
+    description: "Small-batch 18-hour cold brew balanced with sparkling citrus tonic, ideal for warm coastal afternoons.",
+    imageUrl: "/images/food/iced-coffee.jpg",
+    imageAlt: "Representative photograph of cold coffee beverage in a glass",
+    rating: 4.6,
+    reviewCount: 620,
+    dietary: "VEGAN",
+    tags: ["goa", "coffee", "cold brew", "beverage", "vegan", "quick"],
+    attributes: { restaurant: "Anjuna Roasters", cuisine: "Coffee & Bakery", area: "Anjuna", serves: "1", prepMins: 5 },
+    offers: [
+      { provider: "zomato", base: 205, fees: 24, taxes: 11, discount: 25, etaMins: 18, availability: "Delivering now", status: "VERIFIED", conditions: "Chilled pack included", freshness: "Checked 4m ago" },
+      { provider: "swiggy", base: 215, fees: 26, taxes: 11, discount: 20, etaMins: 21, availability: "Delivering now", status: "VERIFIED", conditions: "Spill-proof seal", freshness: "Checked 6m ago" },
+    ],
+  },
+  {
+    slug: "dal-baati-churma-jaipur",
+    category: "FOOD",
+    citySlug: "jaipur",
+    title: "Traditional Dal Baati Churma Thali",
+    subtitle: "Pink City Rasoi · Rajasthani",
+    description: "Baked wheat baatis dipped in desi ghee served with panchrangi dal, sweet churma, and spicy garlic chutney.",
+    imageUrl: "/images/food/paneer-thali.jpg",
+    imageAlt: "Representative photograph of traditional Rajasthani thali meal",
+    rating: 4.8,
+    reviewCount: 2340,
+    dietary: "VEG",
+    tags: ["dal baati", "jaipur", "rajasthani", "thali", "veg", "popular"],
+    attributes: { restaurant: "Pink City Rasoi", cuisine: "Rajasthani", area: "Malviya Nagar", serves: "1", prepMins: 19 },
+    offers: [
+      { provider: "ondc-food", base: 255, fees: 20, taxes: 13, discount: 20, etaMins: 32, availability: "Delivering now", status: "VERIFIED", conditions: "Direct heritage kitchen rate", freshness: "Checked 9m ago" },
+      { provider: "swiggy", base: 280, fees: 30, taxes: 14, discount: 35, etaMins: 25, availability: "Delivering now", status: "VERIFIED", conditions: "Express thali dispatch", freshness: "Checked 4m ago" },
+      { provider: "zomato", base: 290, fees: 34, taxes: 15, discount: 25, etaMins: 29, availability: "Delivering now", status: "VERIFIED", conditions: "Extra ghee cup included", freshness: "Checked 6m ago" },
+    ],
+  },
+  {
+    slug: "rajasthani-paneer-biryani-jpr",
+    category: "FOOD",
+    citySlug: "jaipur",
+    title: "Shahi Subz & Paneer Handi Biryani",
+    subtitle: "Amer Spice House · Biryani",
+    description: "Fragrant basmati rice cooked with spiced paneer, saffron, cashews, fried onions, and roasted cumin raita.",
+    imageUrl: "/images/food/hyderabadi-biryani.jpg",
+    imageAlt: "Representative photograph of vegetarian paneer biryani with raita",
+    rating: 4.5,
+    reviewCount: 1120,
+    dietary: "VEG",
+    tags: ["biryani", "paneer", "veg", "jaipur", "dinner"],
+    attributes: { restaurant: "Amer Spice House", cuisine: "Biryani & North Indian", area: "Vaishali Nagar", serves: "1–2", prepMins: 20 },
+    offers: [
+      { provider: "swiggy", base: 290, fees: 28, taxes: 15, discount: 35, etaMins: 24, availability: "Delivering now", status: "VERIFIED", conditions: "Raita sealed separately", freshness: "Checked 4m ago" },
+      { provider: "zomato", base: 305, fees: 32, taxes: 16, discount: 30, etaMins: 29, availability: "Delivering now", status: "VERIFIED", conditions: "Standard delivery", freshness: "Checked 7m ago" },
+    ],
+  },
 
   // ============ RIDES (6 vehicle categories) ============
   {
@@ -982,6 +1336,8 @@ const ITEMS: ItemSeed[] = [
 
 async function main() {
   const ifEmpty = process.argv.includes("--if-empty");
+  const syncMissing = process.argv.includes("--sync-missing");
+
   if (ifEmpty) {
     const existingCount = await prisma.catalogItem.count();
     if (existingCount > 0) {
@@ -990,7 +1346,7 @@ async function main() {
     }
   }
 
-  console.log("Seeding WorthIt PostgreSQL database...");
+  console.log(syncMissing ? "Syncing missing catalog items..." : "Seeding WorthIt PostgreSQL database...");
 
   for (const city of CITIES) {
     await prisma.city.upsert({
@@ -1010,7 +1366,16 @@ async function main() {
     providerMap.set(p.slug, saved.id);
   }
 
+  const existingSlugs = syncMissing
+    ? new Set((await prisma.catalogItem.findMany({ select: { slug: true } })).map((r) => r.slug))
+    : new Set<string>();
+
+  let addedCount = 0;
   for (const item of ITEMS) {
+    if (syncMissing && existingSlugs.has(item.slug)) {
+      continue;
+    }
+
     const savedItem = await prisma.catalogItem.upsert({
       where: { slug: item.slug },
       update: {
@@ -1048,7 +1413,7 @@ async function main() {
       },
     });
 
-    // Replace offers cleanly per seeded item so seed is idempotent
+    // Replace offers cleanly only during full seed (syncMissing only runs on brand-new items)
     await prisma.offer.deleteMany({ where: { catalogItemId: savedItem.id } });
     for (const o of item.offers) {
       const providerId = providerMap.get(o.provider);
@@ -1074,6 +1439,7 @@ async function main() {
         },
       });
     }
+    addedCount++;
   }
 
   // Create one clearly documented demo user (no fake savings/testimonials attached!)
@@ -1091,7 +1457,11 @@ async function main() {
     },
   });
 
-  console.log(`Seeded ${CITIES.length} cities, ${PROVIDERS.length} providers, ${ITEMS.length} listings.`);
+  console.log(
+    syncMissing
+      ? `Sync complete: added ${addedCount} new catalog items (total defined: ${ITEMS.length}).`
+      : `Seeded ${CITIES.length} cities, ${PROVIDERS.length} providers, ${ITEMS.length} listings.`
+  );
 }
 
 main()

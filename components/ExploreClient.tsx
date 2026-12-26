@@ -40,7 +40,14 @@ import { LeafletMap } from "./LeafletMap";
 import { CartDrawer } from "./CartDrawer";
 import { useApp } from "./AppContext";
 import { cn, formatDuration, formatINR, slugToLabel } from "@/lib/utils";
-import type { CatalogItemView, CategoryKey, OfferView, SortMode } from "@/lib/types";
+import {
+  combinePriorityWeights,
+  parseSortModes,
+  type CatalogItemView,
+  type CategoryKey,
+  type OfferView,
+  type SortMode,
+} from "@/lib/types";
 
 const CATEGORIES: Array<{
   key: CategoryKey;
@@ -84,10 +91,11 @@ export function ExploreClient() {
   const [travelMode, setTravelMode] = useState<string>("all");
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [freeCancelOnly, setFreeCancelOnly] = useState(false);
-  const [sortMode, setSortMode] = useState<SortMode>(priorityPreset || "best");
+  const [sortModes, setSortModes] = useState<SortMode[]>(() => parseSortModes(priorityPreset));
   const [customWeights, setCustomWeights] = useState(weights);
-  const [showCustomSliders, setShowCustomSliders] = useState(false);
+  const [showCustomSliders, setShowCustomSliders] = useState(() => parseSortModes(priorityPreset).includes("custom"));
   const [cityFallback, setCityFallback] = useState(false);
+  const [dataSourceNote, setDataSourceNote] = useState<string | null>(null);
 
   // Rides inputs
   const [pickup, setPickup] = useState(searchParams.get("pickup") || "Indiranagar 100ft Rd");
@@ -119,9 +127,10 @@ export function ExploreClient() {
   const fetchCatalog = useCallback(async () => {
     setLoading(true);
     setError(null);
+    const sortCsv = sortModes.join(",");
     const params = new URLSearchParams({
       category,
-      sort: sortMode,
+      sort: sortCsv,
       city: category === "TRAVEL" || category === "STAYS" ? "all" : selectedCity,
     });
     if (query.trim()) params.set("q", query.trim());
@@ -129,7 +138,7 @@ export function ExploreClient() {
     if (category === "TRAVEL" && travelMode !== "all") params.set("mode", travelMode);
     if (verifiedOnly) params.set("verifiedOnly", "true");
     if (freeCancelOnly) params.set("freeCancelOnly", "true");
-    if (sortMode === "custom") {
+    if (sortModes.includes("custom")) {
       params.set("wPrice", String(customWeights.price));
       params.set("wSpeed", String(customWeights.speed));
       params.set("wRating", String(customWeights.rating));
@@ -142,6 +151,7 @@ export function ExploreClient() {
       if (!res.ok) throw new Error(data.error || "Unable to fetch listings");
       setItems(data.items || []);
       setCityFallback(Boolean(data.cityFallback));
+      setDataSourceNote(data.dataSource?.disclaimer || null);
       if (data.items?.[0]?.id && category === "STAYS") {
         setActiveStayId(data.items[0].id);
       }
@@ -151,7 +161,7 @@ export function ExploreClient() {
     } finally {
       setLoading(false);
     }
-  }, [category, sortMode, selectedCity, query, dietary, travelMode, verifiedOnly, freeCancelOnly, customWeights]);
+  }, [category, sortModes, selectedCity, query, dietary, travelMode, verifiedOnly, freeCancelOnly, customWeights]);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -167,15 +177,31 @@ export function ExploreClient() {
     router.replace(`/explore?category=${cat}`, { scroll: false });
   };
 
-  const handleSortChange = (next: SortMode) => {
-    setSortMode(next);
-    if (next === "custom") {
-      setShowCustomSliders(true);
-    } else {
+  const handleSortToggle = (clicked: SortMode) => {
+    if (clicked === "best") {
+      setSortModes(["best"]);
       setShowCustomSliders(false);
-      void setPreferences(next);
+      void setPreferences("best");
+      return;
     }
+    if (clicked === "custom") {
+      setSortModes(["custom"]);
+      setShowCustomSliders(true);
+      return;
+    }
+    setShowCustomSliders(false);
+    const current = sortModes.filter((m) => m !== "best" && m !== "custom");
+    const exists = current.includes(clicked);
+    const next = exists ? current.filter((m) => m !== clicked) : [...current, clicked];
+    const resolved: SortMode[] = next.length > 0 ? next : ["best"];
+    setSortModes(resolved);
+    void setPreferences(resolved.join(","), combinePriorityWeights(resolved));
   };
+
+  const activeCombinedWeights = useMemo(
+    () => combinePriorityWeights(sortModes, customWeights),
+    [sortModes, customWeights]
+  );
 
   const toggleSave = async (item: CatalogItemView) => {
     const isCurrentlySaved = item.isSaved;
@@ -397,32 +423,66 @@ export function ExploreClient() {
               </button>
             )}
 
-            {/* Priority Sort Switcher */}
+            {/* Multi-select Priority Sort Switcher */}
             <div className="relative min-w-0 max-w-full">
-            <div className="flex items-center gap-1 overflow-x-auto pr-5 no-scrollbar rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] p-0.5 sm:pr-0.5">
-              {SORT_OPTIONS.map((opt) => (
-                <button
-                  key={opt.key}
-                  type="button"
-                  onClick={() => handleSortChange(opt.key)}
-                  className={cn(
-                    "shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold transition",
-                    sortMode === opt.key
-                      ? "bg-white text-[#14213D] shadow-xs"
-                      : "text-[#64748B] hover:text-[#111827]"
-                  )}
-                >
-                  {opt.label}
-                </button>
-              ))}
+            <div
+              className="flex items-center gap-1 overflow-x-auto pr-5 no-scrollbar rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] p-0.5 sm:pr-0.5"
+              role="group"
+              aria-label="Combine priority filters"
+            >
+              {SORT_OPTIONS.map((opt) => {
+                const isActive = sortModes.includes(opt.key);
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => handleSortToggle(opt.key)}
+                    className={cn(
+                      "inline-flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition",
+                      isActive
+                        ? opt.key === "best" || opt.key === "custom"
+                          ? "bg-[#14213D] text-white shadow-xs"
+                          : "bg-[#2563EB] text-white shadow-xs"
+                        : "text-[#64748B] hover:bg-white/70 hover:text-[#111827]"
+                    )}
+                  >
+                    {isActive && opt.key !== "best" && opt.key !== "custom" && (
+                      <Check className="h-3 w-3 stroke-[2.5]" />
+                    )}
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
             <div className="pointer-events-none absolute top-0.5 right-0.5 bottom-0.5 w-6 rounded-r-lg bg-gradient-to-l from-[#F6F7F9] to-transparent sm:hidden" />
             </div>
           </div>
 
+          {sortModes.length > 1 && !sortModes.includes("custom") && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E7EB] py-1.5 text-[11px] text-[#475569]">
+              <span className="font-medium">
+                Combined priority:{" "}
+                <strong className="text-[#14213D]">
+                  {sortModes.map((m) => (m === "highest_rated" ? "Highest rated" : m.charAt(0).toUpperCase() + m.slice(1))).join(" + ")}
+                </strong>
+                <span className="ml-2 tabular-nums text-[#64748B]">
+                  (Price {activeCombinedWeights.price}% · Speed {activeCombinedWeights.speed}% · Rating {activeCombinedWeights.rating}%)
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={() => handleSortToggle("best")}
+                className="font-semibold text-[#2563EB] hover:underline"
+              >
+                Reset
+              </button>
+            </div>
+          )}
+
           {/* Expandable Custom Priority Sliders */}
           <AnimatePresence>
-            {showCustomSliders && sortMode === "custom" && (
+            {showCustomSliders && sortModes.includes("custom") && (
               <motion.div
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: "auto", opacity: 1 }}
@@ -469,6 +529,15 @@ export function ExploreClient() {
 
       {/* Main Category Content Area */}
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        {category === "FOOD" && dataSourceNote && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-xs text-[#64748B]">
+            <span>{dataSourceNote}</span>
+            <span className="shrink-0 rounded bg-[#F6F7F9] px-2 py-0.5 font-medium text-[#475569] tabular-nums">
+              {items.length} dishes shown
+            </span>
+          </div>
+        )}
+
         {cityFallback && (
           <div className="mb-4 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2.5 text-xs text-[#64748B]">
             Showing listings across all supported cities because {slugToLabel(selectedCity)} has

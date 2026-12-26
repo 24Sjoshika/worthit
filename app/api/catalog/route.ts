@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getOrCreateSession, normalizeWeights } from "@/lib/auth";
 import { rankCatalogItems } from "@/lib/recommendation";
-import type { CategoryKey, SortMode } from "@/lib/types";
+import { getFoodDataSourceStatus } from "@/lib/providers/food-adapter";
+import { parseSortModes, combinePriorityWeights, type CategoryKey } from "@/lib/types";
 import type { Category } from "@prisma/client";
 
 const VALID_CATEGORIES = new Set<CategoryKey>([
@@ -22,7 +23,7 @@ export async function GET(req: Request) {
     const q = (searchParams.get("q") || "").trim().toLowerCase();
     const dietary = (searchParams.get("dietary") || "ALL").toUpperCase();
     const modeParam = (searchParams.get("mode") || "").toLowerCase();
-    const sortParam = (searchParams.get("sort") || "") as SortMode;
+    const sortParam = searchParams.get("sort") || "";
     const verifiedOnly = searchParams.get("verifiedOnly") === "true";
     const freeCancelOnly = searchParams.get("freeCancelOnly") === "true";
     const maxPrice = searchParams.get("maxPrice") ? Number(searchParams.get("maxPrice")) : undefined;
@@ -33,12 +34,12 @@ export async function GET(req: Request) {
     const convW = searchParams.get("wConv");
 
     let savedIds = new Set<string>();
-    let defaultSort: SortMode = "best";
+    let defaultSortRaw = "best";
     let sessionWeights = undefined;
 
     try {
       const session = await getOrCreateSession(true);
-      defaultSort = (session.priorityPreset as SortMode) || "best";
+      defaultSortRaw = session.priorityPreset || "best";
       sessionWeights = normalizeWeights(session.weights);
       const saved = await prisma.savedItem.findMany({
         where: { sessionId: session.id },
@@ -117,11 +118,7 @@ export async function GET(req: Request) {
       });
     }
 
-    const activeSort: SortMode =
-      sortParam && ["best", "cheapest", "fastest", "highest_rated", "custom"].includes(sortParam)
-        ? sortParam
-        : defaultSort;
-
+    const activeSortModes = parseSortModes(sortParam || defaultSortRaw);
     const customWeights =
       priceW || speedW || ratingW || convW
         ? {
@@ -130,10 +127,12 @@ export async function GET(req: Request) {
             rating: Number(ratingW ?? 27),
             convenience: Number(convW ?? 15),
           }
-        : sessionWeights;
+        : activeSortModes.includes("custom")
+        ? sessionWeights
+        : combinePriorityWeights(activeSortModes);
 
     const ranked = rankCatalogItems(rawItems, {
-      sortMode: activeSort,
+      sortModes: activeSortModes,
       customWeights,
       savedItemIds: savedIds,
       maxPrice: maxPrice && Number.isFinite(maxPrice) ? maxPrice : undefined,
@@ -142,9 +141,11 @@ export async function GET(req: Request) {
     return NextResponse.json({
       items: ranked,
       total: ranked.length,
-      sortMode: activeSort,
-      weights: customWeights,
+      sortMode: activeSortModes.join(","),
+      sortModes: activeSortModes,
+      weights: combinePriorityWeights(activeSortModes, customWeights),
       cityFallback,
+      ...(catParam === "FOOD" ? { dataSource: getFoodDataSourceStatus() } : {}),
     });
   } catch (err) {
     console.error("GET /api/catalog error:", err);

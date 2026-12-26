@@ -25,11 +25,13 @@ Use this file to resume development without re-reading the entire codebase or re
 - `prisma/seed.ts` (idempotent):
   - 5 cities: Bengaluru, Mumbai, New Delhi, Goa, Jaipur.
   - 26 providers across Food, Rides, Stays, Travel, Groceries, Shopping.
-  - 43 catalog listings (12 Food, 6 Rides, 7 Stays with lat/lng coordinates, 6 Travel, 6 Groceries, 6 Shopping) with itemized `basePrice`, `fees`, `taxes`, `discount`, `finalPrice`, `VERIFIED` / `ESTIMATED` status, and freshness labels.
+  - 61 catalog listings (**30 Food**, 6 Rides, 7 Stays with lat/lng coordinates, 6 Travel, 6 Groceries, 6 Shopping) with itemized `basePrice`, `fees`, `taxes`, `discount`, `finalPrice`, `VERIFIED` / `ESTIMATED` status, and freshness labels.
+  - Supports safe `--sync-missing` startup sync so new items auto-insert on Render deploys without resetting existing users' saved items or carts.
   - 1 demo user (`demo@worthit.app` / `WorthItDemo123!`) with **zero fabricated savings, testimonials, or user counts**.
 
 ### Backend Engines
-- `lib/recommendation.ts` — Multi-objective weighted ranking engine (`best`, `cheapest`, `fastest`, `highest_rated`, `custom`) using normalized price, ETA/duration, rating, provider trust, verified pricing bonus, and flexible cancellation bonus.
+- `lib/recommendation.ts` — Multi-objective weighted ranking engine supporting **multi-select combinations** (e.g., `Cheapest` + `Fastest`, `Cheapest` + `Highest rated`, etc.) via `combinePriorityWeights()`, plus single modes (`best`, `cheapest`, `fastest`, `highest_rated`, `custom`).
+- `lib/providers/food-adapter.ts` — Clean food provider adapter status contract prepared for future authorized partner APIs (`ONDC_BUYER_API_URL`, `SWIGGY_PARTNER_API_KEY`, `ZOMATO_PARTNER_API_KEY`) with honest simulated-catalog disclosure (neither Swiggy nor Zomato offers a free public consumer API).
 - `lib/planner-engine.ts` — Cross-category budget optimizer covering `TRAVEL`, `STAYS`, `FOOD`, and `RIDES`. Supports natural-language parsing, structured form input, lock/unlock slot persistence, alternative swaps with live budget deltas, iterative downgrade when over budget, Value Saver / Balanced / Comfort plan tiers, day-by-day itinerary generation, trade-off explanations, and confidence scoring.
 - `lib/assistant-engine.ts` — Deterministic natural-language parser grounded directly in PostgreSQL (`catalogItem`, `savingsRecord`). Returns structured preferences, inline comparison rows, photographic listing previews, budget summaries, and follow-up chips.
 

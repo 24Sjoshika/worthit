@@ -2,11 +2,16 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getOrCreateSession, normalizeWeights } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { PRIORITY_PRESETS, type SortMode } from "@/lib/types";
+import { combinePriorityWeights, parseSortModes } from "@/lib/types";
 
 const patchSchema = z.object({
   selectedCity: z.string().min(2).max(40).optional(),
-  priorityPreset: z.enum(["best", "cheapest", "fastest", "highest_rated", "custom"]).optional(),
+  priorityPreset: z
+    .string()
+    .min(1)
+    .max(60)
+    .refine((val) => parseSortModes(val).length > 0, "Invalid priority preset")
+    .optional(),
   weights: z
     .object({
       price: z.number().min(0).max(100),
@@ -33,7 +38,8 @@ export async function GET() {
     return NextResponse.json({
       sessionId: session.id,
       selectedCity: session.selectedCity,
-      priorityPreset: session.priorityPreset as SortMode,
+      priorityPreset: session.priorityPreset || "best",
+      priorityModes: parseSortModes(session.priorityPreset),
       weights: normalizeWeights(session.weights),
       dietaryFilter: session.dietaryFilter,
       user: session.user
@@ -64,12 +70,15 @@ export async function PATCH(req: Request) {
     const body = patchSchema.parse(await req.json());
     const session = await getOrCreateSession(true);
 
-    const nextPreset = body.priorityPreset ?? (session.priorityPreset as SortMode);
+    const nextModes = body.priorityPreset
+      ? parseSortModes(body.priorityPreset)
+      : parseSortModes(session.priorityPreset);
+    const nextPreset = nextModes.join(",");
     const nextWeights =
       body.weights !== undefined
         ? normalizeWeights(body.weights)
-        : body.priorityPreset && body.priorityPreset !== "custom"
-        ? PRIORITY_PRESETS[body.priorityPreset]
+        : body.priorityPreset && !nextModes.includes("custom")
+        ? combinePriorityWeights(nextModes)
         : normalizeWeights(session.weights);
 
     const updated = await prisma.visitorSession.update({

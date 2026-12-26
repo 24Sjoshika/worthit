@@ -11,11 +11,18 @@ import {
   Tooltip,
   CartesianGrid,
 } from "recharts";
-import { ShieldCheck, Clock, Star, CheckCircle2, Bookmark, SlidersHorizontal } from "lucide-react";
+import { ShieldCheck, Clock, Star, CheckCircle2, Check, Bookmark, SlidersHorizontal } from "lucide-react";
 import { SafeImage } from "@/components/SafeImage";
 import { useApp } from "@/components/AppContext";
 import { cn, formatDuration, formatINR } from "@/lib/utils";
-import type { CatalogItemView, CategoryKey, OfferView, SortMode } from "@/lib/types";
+import {
+  combinePriorityWeights,
+  parseSortModes,
+  type CatalogItemView,
+  type CategoryKey,
+  type OfferView,
+  type SortMode,
+} from "@/lib/types";
 
 const CATS: CategoryKey[] = ["FOOD", "RIDES", "STAYS", "TRAVEL", "GROCERIES", "SHOPPING"];
 const SORTS: Array<{ key: SortMode; label: string }> = [
@@ -32,7 +39,7 @@ function CompareInner() {
   const [category, setCategory] = useState<CategoryKey>(
     ((sp.get("category") || "FOOD").toUpperCase() as CategoryKey) || "FOOD"
   );
-  const [sortMode, setSortMode] = useState<SortMode>(priorityPreset || "best");
+  const [sortModes, setSortModes] = useState<SortMode[]>(() => parseSortModes(priorityPreset));
   const [customWeights, setCustomWeights] = useState(weights);
   const [items, setItems] = useState<CatalogItemView[]>([]);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
@@ -44,10 +51,10 @@ function CompareInner() {
     setError(null);
     const params = new URLSearchParams({
       category,
-      sort: sortMode,
+      sort: sortModes.join(","),
       city: "all",
     });
-    if (sortMode === "custom") {
+    if (sortModes.includes("custom")) {
       params.set("wPrice", String(customWeights.price));
       params.set("wSpeed", String(customWeights.speed));
       params.set("wRating", String(customWeights.rating));
@@ -66,7 +73,31 @@ function CompareInner() {
     } finally {
       setLoading(false);
     }
-  }, [category, sortMode, customWeights]);
+  }, [category, sortModes, customWeights]);
+
+  const handleSortToggle = (clicked: SortMode) => {
+    if (clicked === "best") {
+      setSortModes(["best"]);
+      void setPreferences("best");
+      return;
+    }
+    if (clicked === "custom") {
+      setSortModes(["custom"]);
+      return;
+    }
+    const current = sortModes.filter((m) => m !== "best" && m !== "custom");
+    const next = current.includes(clicked)
+      ? current.filter((m) => m !== clicked)
+      : [...current, clicked];
+    const resolved: SortMode[] = next.length > 0 ? next : ["best"];
+    setSortModes(resolved);
+    void setPreferences(resolved.join(","), combinePriorityWeights(resolved));
+  };
+
+  const activeWeights = useMemo(
+    () => combinePriorityWeights(sortModes, customWeights),
+    [sortModes, customWeights]
+  );
 
   useEffect(() => {
     const id = setTimeout(() => {
@@ -172,27 +203,56 @@ function CompareInner() {
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] p-1">
-              {SORTS.map((s) => (
-                <button
-                  key={s.key}
-                  type="button"
-                  onClick={() => {
-                    setSortMode(s.key);
-                    if (s.key !== "custom") void setPreferences(s.key);
-                  }}
-                  className={cn(
-                    "rounded-md px-3 py-1.5 text-xs font-semibold transition",
-                    sortMode === s.key ? "bg-white text-[#14213D] shadow-xs" : "text-[#64748B]"
-                  )}
-                >
-                  {s.label}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] p-1" role="group" aria-label="Combine priority filters">
+              {SORTS.map((s) => {
+                const isActive = sortModes.includes(s.key);
+                return (
+                  <button
+                    key={s.key}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => handleSortToggle(s.key)}
+                    className={cn(
+                      "inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-xs font-semibold transition",
+                      isActive
+                        ? s.key === "best" || s.key === "custom"
+                          ? "bg-[#14213D] text-white shadow-xs"
+                          : "bg-[#2563EB] text-white shadow-xs"
+                        : "text-[#64748B] hover:bg-white/70 hover:text-[#111827]"
+                    )}
+                  >
+                    {isActive && s.key !== "best" && s.key !== "custom" && (
+                      <Check className="h-3 w-3 stroke-[2.5]" />
+                    )}
+                    {s.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {sortMode === "custom" && (
+          {sortModes.length > 1 && !sortModes.includes("custom") && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#2563EB]/20 bg-[#EFF6FF]/60 px-3.5 py-2 text-xs text-[#14213D]">
+              <span>
+                Combining{" "}
+                <strong>
+                  {sortModes.map((m) => (m === "highest_rated" ? "Highest rated" : m.charAt(0).toUpperCase() + m.slice(1))).join(" + ")}
+                </strong>
+                <span className="ml-2 tabular-nums text-[#475569]">
+                  Price {activeWeights.price}% · Speed {activeWeights.speed}% · Rating {activeWeights.rating}% · Trust {activeWeights.convenience}%
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={() => handleSortToggle("best")}
+                className="font-semibold text-[#2563EB] hover:underline"
+              >
+                Reset
+              </button>
+            </div>
+          )}
+
+          {sortModes.includes("custom") && (
             <div className="mt-4 grid gap-4 rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] p-4 sm:grid-cols-4">
               {(
                 [

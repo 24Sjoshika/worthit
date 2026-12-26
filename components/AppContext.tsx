@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { PRIORITY_PRESETS, type PriorityWeights, type SortMode } from "@/lib/types";
+import { combinePriorityWeights, parseSortModes, PRIORITY_PRESETS, type PriorityWeights } from "@/lib/types";
 
 interface ToastMessage {
   id: string;
@@ -19,7 +19,7 @@ interface UserInfo {
 
 interface AppContextValue {
   selectedCity: string;
-  priorityPreset: SortMode;
+  priorityPreset: string;
   weights: PriorityWeights;
   dietaryFilter: string;
   user: UserInfo | null;
@@ -32,7 +32,7 @@ interface AppContextValue {
   assistantPrompt: string;
   setAssistantOpen: (open: boolean, initialPrompt?: string) => void;
   setCity: (city: string) => Promise<void>;
-  setPreferences: (preset: SortMode, weights?: PriorityWeights) => Promise<void>;
+  setPreferences: (preset: string, weights?: PriorityWeights) => Promise<void>;
   refreshSession: () => Promise<void>;
   setSavedCount: (n: number) => void;
   setCartCount: (n: number) => void;
@@ -43,7 +43,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [selectedCity, setSelectedCity] = useState("bengaluru");
-  const [priorityPreset, setPriorityPreset] = useState<SortMode>("best");
+  const [priorityPreset, setPriorityPreset] = useState<string>("best");
   const [weights, setWeights] = useState<PriorityWeights>(PRIORITY_PRESETS.best);
   const [dietaryFilter, setDietaryFilter] = useState("ALL");
   const [user, setUser] = useState<UserInfo | null>(null);
@@ -114,15 +114,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const setPreferences = useCallback(
-    async (preset: SortMode, nextWeights?: PriorityWeights) => {
-      setPriorityPreset(preset);
-      const resolved = nextWeights ?? (preset !== "custom" ? PRIORITY_PRESETS[preset] : weights);
+    async (preset: string, nextWeights?: PriorityWeights) => {
+      const parsedModes = parseSortModes(preset);
+      const canonicalPreset = parsedModes.join(",");
+      setPriorityPreset(canonicalPreset);
+      const resolved =
+        nextWeights ??
+        (!parsedModes.includes("custom") ? combinePriorityWeights(parsedModes) : weights);
       setWeights(resolved);
       try {
         await fetch("/api/session", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ priorityPreset: preset, weights: resolved }),
+          body: JSON.stringify({ priorityPreset: canonicalPreset, weights: resolved }),
         });
       } catch {
         notify("Could not save preference weights", "error");
