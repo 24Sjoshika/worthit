@@ -41,6 +41,9 @@ export default function AttributionPage() {
       </div>
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <p className="mb-2 text-xs text-[#64748B] sm:hidden">
+          Swipe table right to inspect creator, license, and source →
+        </p>
         <div className="overflow-x-auto rounded-xl border border-[#E5E7EB] bg-white">
           <table className="w-full min-w-[640px] text-left text-xs">
             <thead className="border-b border-[#E5E7EB] bg-[#F6F7F9] font-semibold uppercase tracking-wider text-[#64748B]">

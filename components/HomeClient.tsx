@@ -93,6 +93,7 @@ export function HomeClient({
       )}
 
       {/* 2. Horizontal Food Discovery Row (Swiggy/Zomato-style visual clarity) */}
+      {initialFood.length > 0 && (
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between gap-4">
           <div>
@@ -168,6 +169,50 @@ export function HomeClient({
           ))}
         </div>
       </section>
+      )}
+
+      {/* Compact photography-driven category strip shown only when DB catalog is not yet connected */}
+      {!dbConnected && (
+        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+                Platform coverage
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-bold text-[#14213D]">
+                Six categories, one transparent comparison engine
+              </h2>
+            </div>
+          </div>
+          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {[
+              { href: "/explore?category=FOOD", label: "Food", img: "/images/food/hyderabadi-biryani.jpg" },
+              { href: "/explore?category=RIDES", label: "Rides", img: "/images/rides/sedan-car.jpg" },
+              { href: "/explore?category=STAYS", label: "Stays", img: "/images/stays/resort-pool.jpg" },
+              { href: "/explore?category=TRAVEL", label: "Travel", img: "/images/travel/express-train.jpg" },
+              { href: "/explore?category=GROCERIES", label: "Groceries", img: "/images/groceries/fresh-vegetables.jpg" },
+              { href: "/explore?category=SHOPPING", label: "Shopping", img: "/images/shopping/wireless-headphones.jpg" },
+            ].map((cat) => (
+              <Link
+                key={cat.label}
+                href={cat.href}
+                className="group overflow-hidden rounded-xl border border-[#E5E7EB] bg-white transition hover:border-[#2563EB] hover:shadow-sm"
+              >
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F6F7F9]">
+                  <SafeImage
+                    src={cat.img}
+                    alt={`${cat.label} representative photo`}
+                    className="transition-transform duration-300 group-hover:scale-[1.04]"
+                  />
+                </div>
+                <p className="px-3 py-2.5 font-display text-sm font-bold text-[#14213D]">
+                  {cat.label}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 3. Editorial Price Breakdown Preview Strip (#F6F7F9 secondary bg) */}
       {featuredCompare && (
@@ -279,6 +324,7 @@ export function HomeClient({
       )}
 
       {/* 4. Asymmetric Accommodation Editorial Layout (Airbnb/Booking inspired) */}
+      {initialStays.length > 0 && (
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between gap-4">
           <div>
@@ -377,6 +423,7 @@ export function HomeClient({
           </div>
         </div>
       </section>
+      )}
 
       {/* 5. Signature Midnight Navy Smart Planner Showcase */}
       <section className="bg-[#14213D] text-white">
@@ -455,6 +502,7 @@ export function HomeClient({
       </section>
 
       {/* 6. Structured Travel Table Preview + Groceries & Shopping Row */}
+      {(initialTravel.length > 0 || initialGroceries.length > 0 || initialShopping.length > 0) && (
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
@@ -561,6 +609,7 @@ export function HomeClient({
           </div>
         </div>
       </section>
+      )}
 
       {/* 7. Personal Workspace History — ONLY shown when real DB records exist */}
       {(recentComparisons.length > 0 || savedPlans.length > 0) && (

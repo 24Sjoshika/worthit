@@ -39,12 +39,18 @@ export default function SavingsPage() {
   const { notify } = useApp();
   const [data, setData] = useState<SavingsPayload | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
+    setError(null);
     try {
       const res = await fetch("/api/savings", { cache: "no-store" });
-      if (res.ok) setData(await res.json());
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || "Unable to connect to PostgreSQL.");
+      setData(body);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Database unavailable.");
     } finally {
       setLoading(false);
     }
@@ -84,6 +90,11 @@ export default function SavingsPage() {
         {loading ? (
           <div className="rounded-xl border border-[#E5E7EB] bg-white p-10 text-sm text-[#64748B]">
             Loading savings ledger...
+          </div>
+        ) : error ? (
+          <div className="rounded-xl border border-[#DC2626]/30 bg-white p-6 text-sm text-[#DC2626]">
+            <p className="font-semibold">Unable to load savings ledger</p>
+            <p className="mt-1 text-xs text-[#64748B]">{error}</p>
           </div>
         ) : !data || data.records.length === 0 ? (
           <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-white p-12 text-center">

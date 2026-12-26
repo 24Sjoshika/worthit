@@ -37,9 +37,11 @@ function CompareInner() {
   const [items, setItems] = useState<CatalogItemView[]>([]);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
+    setError(null);
     const params = new URLSearchParams({
       category,
       sort: sortMode,
@@ -53,11 +55,14 @@ function CompareInner() {
     }
     try {
       const res = await fetch(`/api/catalog?${params.toString()}`, { cache: "no-store" });
-      if (res.ok) {
-        const d = await res.json();
-        setItems(d.items || []);
-        setSelectedItemId((cur) => cur && d.items?.some((x: CatalogItemView) => x.id === cur) ? cur : d.items?.[0]?.id ?? null);
-      }
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error || "Unable to load comparison catalog.");
+      setItems(d.items || []);
+      setSelectedItemId((cur) => cur && d.items?.some((x: CatalogItemView) => x.id === cur) ? cur : d.items?.[0]?.id ?? null);
+    } catch (err) {
+      setItems([]);
+      setSelectedItemId(null);
+      setError(err instanceof Error ? err.message : "Database unavailable. Configure DATABASE_URL for PostgreSQL.");
     } finally {
       setLoading(false);
     }
@@ -87,23 +92,24 @@ function CompareInner() {
 
   const recordChoice = async (item: CatalogItemView, offer: OfferView) => {
     const high = item.highestOffer?.finalPrice ?? offer.finalPrice;
-    const res = await fetch("/api/comparisons", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        category: item.category,
-        query: item.title,
-        catalogItemIds: [item.id],
-        selectedOfferId: offer.id,
-        bestOfferId: item.bestOffer?.id,
-        baselineHighPrice: high,
-        selectedFinalPrice: offer.finalPrice,
-        title: item.title,
-        providerName: offer.providerName,
-        recordSaving: true,
-      }),
-    });
-    if (res.ok) {
+    try {
+      const res = await fetch("/api/comparisons", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          category: item.category,
+          query: item.title,
+          catalogItemIds: [item.id],
+          selectedOfferId: offer.id,
+          bestOfferId: item.bestOffer?.id,
+          baselineHighPrice: high,
+          selectedFinalPrice: offer.finalPrice,
+          title: item.title,
+          providerName: offer.providerName,
+          recordSaving: true,
+        }),
+      });
+      if (!res.ok) throw new Error("Failed");
       const saved = Math.max(0, high - offer.finalPrice);
       notify(
         saved > 0
@@ -111,19 +117,24 @@ function CompareInner() {
           : `Recorded choice via ${offer.providerName}`,
         "success"
       );
+    } catch {
+      notify("Connect PostgreSQL to record comparison choices.", "error");
     }
   };
 
   const handleSave = async (item: CatalogItemView) => {
-    const res = await fetch("/api/saved", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ catalogItemId: item.id, offerId: item.bestOffer?.id }),
-    });
-    if (res.ok) {
+    try {
+      const res = await fetch("/api/saved", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ catalogItemId: item.id, offerId: item.bestOffer?.id }),
+      });
+      if (!res.ok) throw new Error("Failed");
       const d = await res.json();
       setSavedCount(d.count);
       notify(`Saved ${item.title}`, "success");
+    } catch {
+      notify("Connect PostgreSQL to save items.", "error");
     }
   };
 
@@ -207,6 +218,7 @@ function CompareInner() {
                       setCustomWeights((p) => ({ ...p, [k]: Number(e.target.value) }))
                     }
                     onMouseUp={() => void setPreferences("custom", customWeights)}
+                    onTouchEnd={() => void setPreferences("custom", customWeights)}
                     className="w-full accent-[#2563EB]"
                   />
                 </label>
@@ -220,6 +232,11 @@ function CompareInner() {
         {loading ? (
           <div className="rounded-xl border border-[#E5E7EB] bg-white p-10 text-sm text-[#64748B]">
             Calculating multi-provider rankings...
+          </div>
+        ) : error ? (
+          <div className="rounded-xl border border-[#DC2626]/30 bg-white p-6 text-sm text-[#DC2626]">
+            <p className="font-semibold">Unable to load comparison data</p>
+            <p className="mt-1 text-xs text-[#64748B]">{error}</p>
           </div>
         ) : !activeItem ? (
           <div className="rounded-xl border border-[#E5E7EB] bg-white p-10 text-sm text-[#64748B]">

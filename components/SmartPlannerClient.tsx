@@ -316,7 +316,7 @@ export function SmartPlannerClient() {
                   <input
                     value={naturalQuery}
                     onChange={(e) => setNaturalQuery(e.target.value)}
-                    placeholder="e.g. 3-day trip from Bengaluru to Goa for 2 people under ₹24,000"
+                    placeholder="e.g. 3-day Goa trip for 2 under ₹24,000"
                     className="flex-1 rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] px-4 py-3 text-sm text-[#111827] placeholder-[#64748B] focus:border-[#2563EB] focus:bg-white focus:outline-none"
                   />
                   <button

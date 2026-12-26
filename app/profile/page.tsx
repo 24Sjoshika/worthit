@@ -6,13 +6,15 @@ import { useApp } from "@/components/AppContext";
 import { PRIORITY_PRESETS, type PriorityWeights } from "@/lib/types";
 
 export default function ProfilePage() {
-  const { user, selectedCity, weights, setCity, setPreferences, refreshSession, notify } = useApp();
+  const { user, selectedCity, weights, dbReady, setCity, setPreferences, refreshSession, notify } = useApp();
   const [authTab, setAuthTab] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [localWeights, setLocalWeights] = useState<PriorityWeights>(weights || PRIORITY_PRESETS.best);
+  const [draftWeights, setDraftWeights] = useState<PriorityWeights | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const localWeights = draftWeights ?? weights ?? PRIORITY_PRESETS.best;
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,6 +65,14 @@ export default function ProfilePage() {
       </div>
 
       <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+        {!dbReady && (
+          <div className="rounded-xl border border-[#D97706]/30 bg-[#FFFBEB] px-4 py-3 text-xs font-medium text-[#92400E]">
+            PostgreSQL is not connected yet in this environment. Set <code>DATABASE_URL</code> and{" "}
+            <code>DIRECT_URL</code> in <code>.env</code>, then run{" "}
+            <code>npx prisma db push && npm run db:seed</code> to enable account sign-in and synced
+            preferences.
+          </div>
+        )}
         {/* Account Card */}
         <div className="rounded-xl border border-[#E5E7EB] bg-white p-6">
           {user ? (
@@ -198,7 +208,7 @@ export default function ProfilePage() {
                     max={100}
                     value={localWeights[k]}
                     onChange={(e) =>
-                      setLocalWeights((p) => ({ ...p, [k]: Number(e.target.value) }))
+                      setDraftWeights({ ...localWeights, [k]: Number(e.target.value) })
                     }
                     className="w-full accent-[#2563EB]"
                   />

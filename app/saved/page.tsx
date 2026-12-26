@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Bookmark, Trash2, CalendarRange, ArrowRight } from "lucide-react";
 import { SafeImage } from "@/components/SafeImage";
@@ -26,34 +26,40 @@ export default function SavedPage() {
   const [items, setItems] = useState<SavedRow[]>([]);
   const [plans, setPlans] = useState<Array<{ id: string; title: string; totalCost: number; totalBudget: number }>>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
       const [sRes, pRes] = await Promise.all([
         fetch("/api/saved", { cache: "no-store" }),
         fetch("/api/planner/plans", { cache: "no-store" }),
       ]);
-      if (sRes.ok) {
-        const d = await sRes.json();
-        setItems(d.items || []);
-        setSavedCount(d.items?.length ?? 0);
+      if (!sRes.ok) {
+        const errData = await sRes.json().catch(() => ({}));
+        throw new Error(errData.error || "Unable to connect to PostgreSQL.");
       }
+      const d = await sRes.json();
+      setItems(d.items || []);
+      setSavedCount(d.items?.length ?? 0);
       if (pRes.ok) {
         const pd = await pRes.json();
         setPlans(pd.plans || []);
       }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Database unavailable.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [setSavedCount]);
 
   useEffect(() => {
     const id = setTimeout(() => {
       void load();
     }, 0);
     return () => clearTimeout(id);
-  }, []);
+  }, [load]);
 
   const remove = async (id: string) => {
     const res = await fetch(`/api/saved?id=${id}`, { method: "DELETE" });
@@ -79,6 +85,11 @@ export default function SavedPage() {
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
         {loading ? (
           <p className="text-sm text-[#64748B]">Loading saved items...</p>
+        ) : error ? (
+          <div className="rounded-xl border border-[#DC2626]/30 bg-white p-6 text-sm text-[#DC2626]">
+            <p className="font-semibold">Unable to load saved items</p>
+            <p className="mt-1 text-xs text-[#64748B]">{error}</p>
+          </div>
         ) : items.length === 0 && plans.length === 0 ? (
           <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-white p-12 text-center">
             <Bookmark className="mx-auto h-9 w-9 text-[#64748B]" />

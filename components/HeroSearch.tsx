@@ -100,7 +100,7 @@ export function HeroSearch() {
       params.set("passengers", guests);
       if (query) params.set("q", query);
     } else if (activeTab === "STAYS") {
-      params.set("city", destination ? destination.toLowerCase() : selectedCity);
+      params.set("city", query.trim() ? "all" : selectedCity);
       params.set("guests", guests);
       params.set("date", travelDate);
       if (query) params.set("q", query);
@@ -142,7 +142,8 @@ export function HeroSearch() {
         {/* Interactive Search Console */}
         <div className="mt-8 rounded-xl border border-white/15 bg-white p-2 shadow-xl sm:p-3">
           {/* Category Tabs */}
-          <div className="flex items-center gap-1 overflow-x-auto pb-2 no-scrollbar sm:pb-3" role="tablist" aria-label="Search categories">
+          <div className="relative">
+          <div className="flex items-center gap-1 overflow-x-auto pb-2 pr-6 no-scrollbar sm:pb-3 sm:pr-0" role="tablist" aria-label="Search categories">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.key;
@@ -165,6 +166,8 @@ export function HeroSearch() {
                 </button>
               );
             })}
+          </div>
+          <div className="pointer-events-none absolute top-0 right-0 bottom-2 w-8 bg-gradient-to-l from-white to-transparent sm:hidden" />
           </div>
 
           {/* Dynamic Category Form */}
@@ -300,10 +303,10 @@ export function HeroSearch() {
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder={
                         activeTab === "FOOD"
-                          ? "Search dishes, cuisines, or try 'biryani under ₹350'"
+                          ? "Search biryani, pizza, dosa..."
                           : activeTab === "GROCERIES"
-                          ? "Search vegetables, milk, grains, or daily essentials"
-                          : "Search headphones, running shoes, laptops..."
+                          ? "Search veggies, milk, rice..."
+                          : "Search headphones, shoes, laptops..."
                       }
                       className="w-full bg-transparent text-sm text-[#111827] placeholder-[#64748B] focus:outline-none"
                     />

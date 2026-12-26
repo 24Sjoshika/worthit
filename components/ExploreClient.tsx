@@ -302,7 +302,8 @@ export function ExploreClient() {
       <div className="sticky top-16 z-30 border-b border-[#E5E7EB] bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-4 py-3">
-            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+            <div className="relative min-w-0 flex-1">
+            <div className="flex items-center gap-1 overflow-x-auto pr-6 no-scrollbar sm:pr-0">
               {CATEGORIES.map((c) => {
                 const Icon = c.icon;
                 const active = category === c.key;
@@ -323,6 +324,8 @@ export function ExploreClient() {
                   </button>
                 );
               })}
+            </div>
+            <div className="pointer-events-none absolute top-0 right-0 bottom-0 w-7 bg-gradient-to-l from-white to-transparent sm:hidden" />
             </div>
 
             {(category === "FOOD" || category === "GROCERIES") && (
@@ -395,7 +398,8 @@ export function ExploreClient() {
             )}
 
             {/* Priority Sort Switcher */}
-            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] p-0.5">
+            <div className="relative min-w-0 max-w-full">
+            <div className="flex items-center gap-1 overflow-x-auto pr-5 no-scrollbar rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] p-0.5 sm:pr-0.5">
               {SORT_OPTIONS.map((opt) => (
                 <button
                   key={opt.key}
@@ -411,6 +415,8 @@ export function ExploreClient() {
                   {opt.label}
                 </button>
               ))}
+            </div>
+            <div className="pointer-events-none absolute top-0.5 right-0.5 bottom-0.5 w-6 rounded-r-lg bg-gradient-to-l from-[#F6F7F9] to-transparent sm:hidden" />
             </div>
           </div>
 
@@ -491,14 +497,16 @@ export function ExploreClient() {
               </div>
             ))}
           </div>
-        ) : items.length === 0 ? (
+        ) : error ? null : items.length === 0 ? (
           <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-white p-12 text-center">
             <SlidersHorizontal className="mx-auto h-8 w-8 text-[#64748B]" />
             <h2 className="mt-3 font-display text-lg font-bold text-[#14213D]">
               No matching options found
             </h2>
             <p className="mt-1 text-sm text-[#64748B]">
-              Try clearing your search text, switching dietary filters, or toggling off Verified only.
+              {category === "FOOD"
+                ? "Try clearing your search text, switching dietary filters, or toggling off Verified only."
+                : "Try clearing your search text or adjusting active filters."}
             </p>
           </div>
         ) : category === "RIDES" ? (
