@@ -37,6 +37,7 @@ Use this file to resume development without re-reading the entire codebase or re
 - `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`.
 - `GET /api/catalog` — Filtered & weighted-ranked catalog with city fallback and verified/free-cancellation filters.
 - `GET /api/cities` — Active city list.
+- `GET /api/health` — Render health check endpoint (returns `200` with `{ status: "ok", db: "connected" | "unavailable" }`).
 - `GET/POST/DELETE /api/saved` — Persisted bookmarks.
 - `GET/POST/PATCH/DELETE /api/cart` — Cart items + single-provider vs split-best checkout comparison.
 - `GET/POST /api/comparisons` — Comparison history + explicit savings ledger recording.
@@ -184,10 +185,11 @@ node scripts/verify-assets.mjs
 
 ## 7. Pending Tasks (Priority Order)
 
-### Immediate (Required for Full End-to-End Functionality)
-1. **Provision online PostgreSQL** (Neon or Supabase), create `.env` with `DATABASE_URL`, `DIRECT_URL`, and a strong `AUTH_SECRET`.
-2. Run `npx prisma db push && npm run db:seed`.
-3. **Verify all live DB flows end-to-end** in browser:
+### Immediate (Deploy & Connect Database)
+1. **Render Blueprint ready (`render.yaml`):** Deploy via Render Dashboard (`https://dashboard.render.com/blueprints/new` pointing to `24Sjoshika/worthit`, branch `main`). Auto-provisions:
+   - `worthit-db` (Free PostgreSQL, `singapore`, 1 GB — note Render free Postgres expires after 30 days; switch `DATABASE_URL`/`DIRECT_URL` to Neon or Supabase free tier for non-expiring storage).
+   - `worthit` (Free Node Web Service, `singapore`, `autoDeploy: true` on every push to `main`, auto-generated `AUTH_SECRET`, auto-runs `prisma db push` + `seed.ts --if-empty` on boot).
+2. **Verify all live DB flows end-to-end** on the deployed Render URL:
    - Homepage populated rows (Food, Stays, Travel table, Groceries, Shopping).
    - Food cart-level comparison drawer (add 2+ items, compare Swiggy vs Zomato vs ONDC totals).
    - Rides map route preview + fare-vs-time scatter chart + record choice.

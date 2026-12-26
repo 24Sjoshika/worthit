@@ -981,6 +981,15 @@ const ITEMS: ItemSeed[] = [
 ];
 
 async function main() {
+  const ifEmpty = process.argv.includes("--if-empty");
+  if (ifEmpty) {
+    const existingCount = await prisma.catalogItem.count();
+    if (existingCount > 0) {
+      console.log(`Seed skipped (--if-empty): ${existingCount} catalog items already exist.`);
+      return;
+    }
+  }
+
   console.log("Seeding WorthIt PostgreSQL database...");
 
   for (const city of CITIES) {
