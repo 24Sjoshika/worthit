@@ -70,11 +70,40 @@ export async function POST(req: Request) {
       },
     });
 
+    // Inherit prior turn context (budget, city, dietary) on refinement follow-ups
+    let inheritedPrefs = body.overridePreferences ? { ...body.overridePreferences } : {};
+    if (thread && body.threadId) {
+      const prevAssistant = await prisma.assistantMessage.findFirst({
+        where: { threadId: thread.id, role: "ASSISTANT" },
+        orderBy: { createdAt: "desc" },
+      });
+      const prevPayload = prevAssistant?.structuredPayload as
+        | { extractedPreferences?: { budget?: number | null; city?: string | null; dietary?: string | null } }
+        | null
+        | undefined;
+      const prevPrefs = prevPayload?.extractedPreferences;
+      const lowerQ = body.query.toLowerCase();
+      const isRefinement =
+        lowerQ.includes("only") ||
+        lowerQ.includes("sort by") ||
+        lowerQ.includes("re-rank") ||
+        lowerQ.includes("cheapest") ||
+        lowerQ.includes("fastest") ||
+        lowerQ.includes("highest");
+      if (isRefinement && prevPrefs) {
+        inheritedPrefs = {
+          ...(prevPrefs.budget && inheritedPrefs.budget === undefined ? { budget: prevPrefs.budget } : {}),
+          ...(prevPrefs.city && inheritedPrefs.city === undefined ? { city: prevPrefs.city } : {}),
+          ...inheritedPrefs,
+        };
+      }
+    }
+
     const result = await runAssistantQuery({
       query: body.query,
       defaultCity: session.selectedCity,
       sessionId: session.id,
-      overridePreferences: body.overridePreferences,
+      overridePreferences: inheritedPrefs,
     });
 
     const assistantMsg = await prisma.assistantMessage.create({
@@ -96,10 +125,27 @@ export async function POST(req: Request) {
       message: assistantMsg,
     });
   } catch (err) {
-    if (err instanceof z.ZodError) {
+    if (err instanceof z.ZodError || err instanceof SyntaxError) {
       return NextResponse.json({ error: "Enter a message to search." }, { status: 400 });
     }
     console.error("POST /api/assistant error:", err);
     return NextResponse.json({ error: "Unable to process assistant request." }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: Request) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const threadId = searchParams.get("threadId");
+    const session = await getOrCreateSession(true);
+    if (threadId) {
+      await prisma.assistantThread.deleteMany({ where: { id: threadId, sessionId: session.id } });
+    } else {
+      await prisma.assistantThread.deleteMany({ where: { sessionId: session.id } });
+    }
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error("DELETE /api/assistant error:", err);
+    return NextResponse.json({ error: "Unable to clear assistant thread." }, { status: 500 });
   }
 }

@@ -40,14 +40,20 @@ export function parsePlannerNaturalQuery(text: string): Partial<PlannerInput> {
   const lower = text.toLowerCase();
   const parsed: Partial<PlannerInput> = {};
 
-  // Budget extraction (e.g., "under 25000", "₹18,000", "25k")
+  // Budget extraction (e.g., "under ₹24,000", "₹18,000", "budget 25000", "18k")
+  // Prioritizes explicit currency/budget keywords and avoids matching traveler/day counts like "for 2 people".
   const budgetMatch =
-    lower.match(/(?:budget|under|within|for|around|max|₹|rs\.?\s*)\s*₹?\s*([\d,]+)\s*(k)?/i) ||
-    lower.match(/([\d,]+)\s*(k)\b/i);
+    lower.match(/(?:₹|rs\.?|inr)\s*([\d,]+)\s*(k)?/i) ||
+    lower.match(/(?:budget|under|within|around|max|below)\s*(?:of\s*)?(?:₹|rs\.?|inr)?\s*([\d,]+)\s*(k)?(?!\s*(?:people|persons|travelers|travellers|guests|friends|adults|nights?|days?))/i) ||
+    lower.match(/([\d,]+)\s*(k)\b/i) ||
+    lower.match(/\bfor\s+(?:₹|rs\.?|inr)?\s*([\d,]{3,})\s*(k)?(?!\s*(?:people|persons|travelers|travellers|guests|friends|adults|nights?|days?))/i);
   if (budgetMatch) {
     const raw = Number(budgetMatch[1].replace(/,/g, ""));
     if (Number.isFinite(raw) && raw > 0) {
-      parsed.totalBudget = budgetMatch[2] ? raw * 1000 : raw;
+      const val = budgetMatch[2] ? raw * 1000 : raw;
+      if (val >= 500) {
+        parsed.totalBudget = val;
+      }
     }
   }
 
@@ -704,9 +710,17 @@ export async function generateSmartPlan(rawInput: PlannerInput): Promise<SmartPl
     alternatives: alternatives as unknown as object,
   };
 
-  const saved = rawInput.existingPlanId
+  // Authorize existingPlanId against the active session to prevent cross-session overwrites (IDOR)
+  const ownedPlan = rawInput.existingPlanId
+    ? await prisma.smartPlan.findFirst({
+        where: { id: rawInput.existingPlanId, sessionId: rawInput.sessionId },
+        select: { id: true },
+      })
+    : null;
+
+  const saved = ownedPlan
     ? await prisma.smartPlan.update({
-        where: { id: rawInput.existingPlanId },
+        where: { id: ownedPlan.id },
         data: planData,
       })
     : await prisma.smartPlan.create({

@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getOrCreateSession, setAuthCookie } from "@/lib/auth";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const registerSchema = z.object({
   name: z.string().min(2).max(80),
@@ -13,6 +14,14 @@ const registerSchema = z.object({
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const limit = checkRateLimit(`register:${ip}`, 8, 60_000);
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: "Too many registration attempts. Please wait a moment and try again." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } }
+      );
+    }
     const data = registerSchema.parse(await req.json());
     const email = data.email.toLowerCase().trim();
 

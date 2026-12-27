@@ -26,12 +26,12 @@ export default async function HomePage() {
         { sortMode: "best" }
       );
 
-    food = byCat("FOOD");
-    stays = byCat("STAYS");
-    travel = byCat("TRAVEL");
-    rides = byCat("RIDES");
-    groceries = byCat("GROCERIES");
-    shopping = byCat("SHOPPING");
+    food = byCat("FOOD").slice(0, 6);
+    stays = byCat("STAYS").slice(0, 4);
+    travel = byCat("TRAVEL").slice(0, 4);
+    rides = byCat("RIDES").slice(0, 4);
+    groceries = byCat("GROCERIES").slice(0, 2);
+    shopping = byCat("SHOPPING").slice(0, 2);
   } catch {
     dbConnected = false;
   }

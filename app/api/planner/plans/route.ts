@@ -39,6 +39,9 @@ export async function PATCH(req: Request) {
     });
     return NextResponse.json({ plan: updated });
   } catch (err) {
+    if (err instanceof z.ZodError || err instanceof SyntaxError) {
+      return NextResponse.json({ error: "Invalid plan update payload" }, { status: 400 });
+    }
     console.error("PATCH /api/planner/plans error:", err);
     return NextResponse.json({ error: "Failed to update plan" }, { status: 500 });
   }

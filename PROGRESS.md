@@ -4,7 +4,7 @@
 > **Repository:** https://github.com/24Sjoshika/worthit  
 > **Live URL (Render):** https://worthit-gae9.onrender.com  
 > **Local path:** `c:\Users\joshi\worthit`  
-> **Current milestone:** LIVE on Render (`worthit` + `worthit-db`, auto-deploy enabled on `main`) — PostgreSQL connected & seeded automatically
+> **Current milestone:** Production Audit & Hardening Complete — Security headers, IDOR/spoofing fixes, cart fee fix, responsive Navbar overhaul (`320–1440px`), Smart Planner regex fix, and 15/15 automated unit tests passing
 
 Use this file to resume development without re-reading the entire codebase or regenerating existing assets.
 
@@ -178,11 +178,11 @@ node scripts/verify-assets.mjs
 | --- | --- | --- |
 | `node scripts/verify-assets.mjs` | 2026-12-22 | **PASS** — 49/49 unique references exist locally (>10 KB), 0 missing. |
 | `localStorage` / `sessionStorage` scan | 2026-12-22 | **PASS** — 0 usages (only comment in `lib/auth.ts`). |
-| `npm run typecheck` (`tsc --noEmit`) | 2026-12-26 | **PASS** — 0 errors. |
-| `npm run lint` (`eslint`) | 2026-12-26 | **PASS** — 0 errors, 0 warnings. |
-| `npm run build` (`prisma generate && next build`) | 2026-12-26 | **PASS** — 22/22 routes built cleanly. |
-| Browser Visual QA (`1440x900` & `390x844`) | 2026-12-22 | **PASS (UI shell)** — 0 broken images, 0 horizontal overflow, 0 JS hydration errors across `/`, `/explore`, `/compare`, `/planner`, `/assistant`, `/profile`, `/attribution`. |
-| Re-QA after polish fixes & live DB E2E | 2026-12-26 | **Partial PASS (Live Render verified)** — `GET /api/health` → `{"status":"ok","db":"connected"}` (200), `/api/cities` → 5 cities, `/api/catalog?category=FOOD` → 12 seeded items (`Ghee Roast Masala Dosa`, Swiggy ₹181). Full browser flow QA still recommended. |
+| `npm test` (`tsx --test tests/core.test.ts`) | 2026-12-27 | **PASS** — **15/15** tests passing (priority parsing/combination, ranking engine, Smart Planner NL parser, INR/duration formatting, rate limiter, food adapter status). |
+| `npm run typecheck` (`tsc --noEmit`) | 2026-12-27 | **PASS** — 0 errors. |
+| `npm run lint` (`eslint`) | 2026-12-27 | **PASS** — 0 errors, 0 warnings. |
+| `npm run build` (`prisma generate && next build`) | 2026-12-27 | **PASS** — 23 routes built cleanly. |
+| Full-Stack Live Browser Audit (`https://worthit-gae9.onrender.com/`) | 2026-12-27 | **PASS (functional flows)** — 0 console errors, 0 broken images, Food=30/BLR=14, multi-select `Cheapest+Fastest`, cart delete+total+reload persistence, Smart Planner lock/swap/tier/save, AI assistant table, `/savings`, `/saved`, `/profile` 401/400 validation, nested reloads. Caught Navbar overflow at `320/375/768px`, `/assistant` sticky bar overlap, missing `/explore` `<h1>`, `/compare` narrow clipping, missing `minLength` on signup password — all fixed in this pass. |
 
 ---
 

@@ -9,8 +9,8 @@ const plannerSchema = z.object({
   destinationCity: z.string().max(40).optional(),
   totalBudget: z.number().min(3000).max(500000).optional(),
   travelers: z.number().int().min(1).max(8).optional(),
-  startDate: z.string().optional(),
-  endDate: z.string().optional(),
+  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD format").optional(),
+  endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD format").optional(),
   categories: z.array(z.enum(["TRAVEL", "STAYS", "FOOD", "RIDES"])).optional(),
   preferenceTier: z.enum(["saver", "balanced", "comfort"]).optional(),
   dietary: z.enum(["ALL", "VEG", "VEGAN"]).optional(),
@@ -25,6 +25,9 @@ const plannerSchema = z.object({
 export async function POST(req: Request) {
   try {
     const body = plannerSchema.parse(await req.json());
+    if (body.startDate && body.endDate && body.endDate < body.startDate) {
+      return NextResponse.json({ error: "End date must be on or after start date." }, { status: 400 });
+    }
     const session = await getOrCreateSession(true);
 
     const plan = await generateSmartPlan({

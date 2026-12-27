@@ -326,6 +326,9 @@ export function ExploreClient() {
     <div className="min-h-screen bg-[#F6F7F9]">
       {/* Sticky Category + Filter Bar */}
       <div className="sticky top-16 z-30 border-b border-[#E5E7EB] bg-white">
+        <h1 className="sr-only">
+          Compare {category.toLowerCase()} prices and providers in {slugToLabel(selectedCity)}
+        </h1>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-4 py-3">
             <div className="relative min-w-0 flex-1">
@@ -376,7 +379,7 @@ export function ExploreClient() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={`Filter ${category.toLowerCase()} listings or providers...`}
+                placeholder={`Search ${category.toLowerCase()}...`}
                 className="w-full bg-transparent text-sm text-[#111827] placeholder-[#64748B] focus:outline-none"
               />
             </div>

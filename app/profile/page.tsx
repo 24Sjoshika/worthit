@@ -141,6 +141,7 @@ export default function ProfilePage() {
                 <input
                   required
                   type="password"
+                  minLength={authTab === "register" ? 8 : 1}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Password (8+ characters)"

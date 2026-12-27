@@ -305,7 +305,7 @@ function CompareInner() {
         ) : (
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Left selector list */}
-            <div className="space-y-2 lg:col-span-4">
+            <div className="min-w-0 space-y-2 lg:col-span-4">
               <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
                 Select listing ({items.length})
               </p>
@@ -345,7 +345,7 @@ function CompareInner() {
             </div>
 
             {/* Right detailed comparison */}
-            <div className="space-y-6 lg:col-span-8">
+            <div className="min-w-0 space-y-6 lg:col-span-8">
               <div className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-white">
                 <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center">
                   <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-lg bg-[#F6F7F9] sm:w-52">

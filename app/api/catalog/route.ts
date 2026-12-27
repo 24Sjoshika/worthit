@@ -26,7 +26,15 @@ export async function GET(req: Request) {
     const sortParam = searchParams.get("sort") || "";
     const verifiedOnly = searchParams.get("verifiedOnly") === "true";
     const freeCancelOnly = searchParams.get("freeCancelOnly") === "true";
-    const maxPrice = searchParams.get("maxPrice") ? Number(searchParams.get("maxPrice")) : undefined;
+    const maxPriceRaw = searchParams.get("maxPrice");
+    let maxPrice: number | undefined;
+    if (maxPriceRaw !== null && maxPriceRaw.trim() !== "") {
+      const parsed = Number(maxPriceRaw);
+      if (!Number.isFinite(parsed) || parsed <= 0) {
+        return NextResponse.json({ error: "maxPrice must be a positive number." }, { status: 400 });
+      }
+      maxPrice = parsed;
+    }
 
     const priceW = searchParams.get("wPrice");
     const speedW = searchParams.get("wSpeed");

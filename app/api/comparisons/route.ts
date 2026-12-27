@@ -35,7 +35,44 @@ export async function POST(req: Request) {
   try {
     const data = createSchema.parse(await req.json());
     const session = await getOrCreateSession(true);
-    const estimatedSavings = Math.max(0, Math.round(data.baselineHighPrice - data.selectedFinalPrice));
+
+    // Derive authoritative prices from PostgreSQL whenever catalogItemId / offerId are supplied
+    let verifiedHigh = Math.max(0, Math.round(data.baselineHighPrice));
+    let verifiedSelected = Math.max(0, Math.round(data.selectedFinalPrice));
+    let verifiedProvider = data.providerName || "Selected Provider";
+    let verifiedTitle = data.title || data.query;
+
+    if (data.catalogItemIds.length > 0) {
+      const dbItem = await prisma.catalogItem.findUnique({
+        where: { id: data.catalogItemIds[0] },
+        include: { offers: { include: { provider: true } } },
+      });
+      if (dbItem && dbItem.offers.length > 0) {
+        verifiedTitle = dbItem.title;
+        verifiedHigh = Math.max(...dbItem.offers.map((o) => Math.round(o.finalPrice)));
+        const matchedOffer = data.selectedOfferId
+          ? dbItem.offers.find((o) => o.id === data.selectedOfferId)
+          : dbItem.offers.reduce((a, b) => (a.finalPrice <= b.finalPrice ? a : b));
+        if (matchedOffer) {
+          verifiedSelected = Math.round(matchedOffer.finalPrice);
+          verifiedProvider = matchedOffer.provider.name;
+        }
+      }
+    }
+
+    const estimatedSavings = Math.max(0, verifiedHigh - verifiedSelected);
+
+    // Deduplicate accidental rapid double-clicks within 5 seconds
+    const recentDup = await prisma.savingsRecord.findFirst({
+      where: {
+        sessionId: session.id,
+        category: data.category,
+        title: verifiedTitle,
+        providerName: verifiedProvider,
+        chosenPrice: verifiedSelected,
+        recordedAt: { gte: new Date(Date.now() - 5000) },
+      },
+    });
 
     const event = await prisma.comparisonEvent.create({
       data: {
@@ -46,31 +83,31 @@ export async function POST(req: Request) {
         catalogItemIds: data.catalogItemIds,
         selectedOfferId: data.selectedOfferId ?? null,
         bestOfferId: data.bestOfferId ?? null,
-        baselineHighPrice: data.baselineHighPrice,
-        selectedFinalPrice: data.selectedFinalPrice,
+        baselineHighPrice: verifiedHigh,
+        selectedFinalPrice: verifiedSelected,
         estimatedSavings,
       },
     });
 
-    let savingsRecord = null;
-    if (data.recordSaving && estimatedSavings >= 0) {
+    let savingsRecord = recentDup;
+    if (data.recordSaving && !recentDup) {
       savingsRecord = await prisma.savingsRecord.create({
         data: {
           sessionId: session.id,
           userId: session.userId,
           category: data.category,
-          title: data.title || data.query,
-          providerName: data.providerName || "Selected Provider",
-          comparedHighPrice: data.baselineHighPrice,
-          chosenPrice: data.selectedFinalPrice,
+          title: verifiedTitle,
+          providerName: verifiedProvider,
+          comparedHighPrice: verifiedHigh,
+          chosenPrice: verifiedSelected,
           savedAmount: estimatedSavings,
         },
       });
     }
 
-    return NextResponse.json({ event, savingsRecord }, { status: 201 });
+    return NextResponse.json({ event, savingsRecord, deduplicated: Boolean(recentDup) }, { status: 201 });
   } catch (err) {
-    if (err instanceof z.ZodError) {
+    if (err instanceof z.ZodError || err instanceof SyntaxError) {
       return NextResponse.json({ error: "Invalid comparison payload" }, { status: 400 });
     }
     console.error("POST /api/comparisons error:", err);

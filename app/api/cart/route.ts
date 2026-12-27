@@ -48,7 +48,8 @@ async function buildCartResponse(sessionId: string) {
       };
       existing.coveredItems += 1;
       existing.baseSubtotal += offer.basePrice * row.quantity;
-      existing.fees += offer.fees; // Delivery/platform fee charged once per cart order
+      // Delivery/platform fee charged once (highest single fee) per provider cart rather than duplicated per item
+      existing.fees = Math.max(existing.fees, offer.fees);
       existing.taxes += offer.taxes * row.quantity;
       existing.discount += offer.discount * row.quantity;
       existing.totalPrice = Math.max(0, existing.baseSubtotal + existing.fees + existing.taxes - existing.discount);
@@ -200,6 +201,9 @@ export async function PATCH(req: Request) {
     const response = await buildCartResponse(session.id);
     return NextResponse.json(response);
   } catch (err) {
+    if (err instanceof z.ZodError || err instanceof SyntaxError) {
+      return NextResponse.json({ error: "Invalid cart update request" }, { status: 400 });
+    }
     console.error("PATCH /api/cart error:", err);
     return NextResponse.json({ error: "Unable to update cart" }, { status: 500 });
   }

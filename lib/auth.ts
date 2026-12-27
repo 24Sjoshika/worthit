@@ -8,8 +8,14 @@ const SESSION_COOKIE = "worthit_sid";
 const AUTH_COOKIE = "worthit_auth";
 
 function getSecret(): Uint8Array {
-  const raw = process.env.AUTH_SECRET || "worthit-dev-secret-change-in-production-min32chars";
-  return new TextEncoder().encode(raw);
+  const envSecret = process.env.AUTH_SECRET;
+  if (envSecret && envSecret.length >= 16) {
+    return new TextEncoder().encode(envSecret);
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("AUTH_SECRET must be set to at least 16 characters in production.");
+  }
+  return new TextEncoder().encode("worthit-local-dev-only-secret-min-32-chars");
 }
 
 export async function signAuthToken(userId: string): Promise<string> {

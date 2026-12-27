@@ -107,7 +107,7 @@ export default function AssistantPage() {
       </div>
 
       <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
-        <div className="space-y-6 pb-28">
+        <div className="space-y-6 pb-44 lg:pb-28">
           {messages.length === 0 && (
             <div className="rounded-xl border border-[#E5E7EB] bg-white p-6">
               <h2 className="font-display text-lg font-bold text-[#14213D]">
@@ -315,7 +315,7 @@ export default function AssistantPage() {
             e.preventDefault();
             void submit(input);
           }}
-          className="fixed right-0 bottom-16 left-0 z-30 border-t border-[#E5E7EB] bg-white p-3 md:bottom-0"
+          className="fixed right-0 bottom-16 left-0 z-30 border-t border-[#E5E7EB] bg-white p-3 lg:bottom-0"
         >
           <div className="mx-auto flex max-w-5xl items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] px-3 py-2 focus-within:border-[#2563EB] focus-within:bg-white">
             <input
